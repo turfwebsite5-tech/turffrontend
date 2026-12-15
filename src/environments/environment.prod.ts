@@ -6,10 +6,13 @@ function resolveProdApiBaseUrl(): string {
       return custom.replace(/\/+$/, '');
     }
   }
-  return 'https://turfbackend-production-4569318b.up.railway.app';
+  // Empty string routes API traffic via same-origin Vercel rewrites (/api/*, /admin/*)
+  return '';
 }
 
 export const environment = {
   production: true,
   apiBaseUrl: resolveProdApiBaseUrl(),
+  // Large video/multi-image uploads bypass Vercel's 4.5 MB serverless payload cap
+  uploadBaseUrl: 'https://turfbackend-production-4569318b.up.railway.app',
 };

@@ -267,6 +267,7 @@ export interface InquiryRecord {
 export class BookingApiService {
   private readonly http = inject(HttpClient);
   readonly apiBaseUrl = environment.apiBaseUrl;
+  readonly uploadBaseUrl = environment.uploadBaseUrl;
 
   getPricing(): Observable<PricingCatalog> {
     return this.http.get<PricingCatalog>(`${this.apiBaseUrl}/api/pricing`);
@@ -308,10 +309,16 @@ export class BookingApiService {
   }
 
   resolveMediaUrl(url: string): string {
-    if (!url || !this.apiBaseUrl) return url;
+    if (!url) return url;
     const marker = '/api/media/file/';
     const idx = url.indexOf(marker);
-    if (idx !== -1 && (url.startsWith('/') || url.startsWith('http://localhost:') || url.startsWith('http://127.0.0.1:'))) {
+    if (
+      idx !== -1 &&
+      (url.startsWith('/') ||
+        url.startsWith('http://localhost:') ||
+        url.startsWith('http://127.0.0.1:') ||
+        url.includes('.up.railway.app/api/media/file/'))
+    ) {
       return `${this.apiBaseUrl}${url.slice(idx)}`;
     }
     return url;
@@ -476,7 +483,7 @@ export class BookingApiService {
       form.append('files', file, file.name);
     }
     return this.http.post<{ storage_mode: string; uploaded_count: number; items: MediaAsset[] }>(
-      `${this.apiBaseUrl}/admin/media/upload`,
+      `${this.uploadBaseUrl}/admin/media/upload`,
       form
     );
   }
