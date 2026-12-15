@@ -6,8 +6,7 @@ function resolveProdApiBaseUrl(): string {
       return custom.replace(/\/+$/, '');
     }
   }
-  // Empty string uses same-origin relative paths (/api/..., /admin/...) behind a reverse proxy.
-  return '';
+  return 'https://turfbackend-production-4569318b.up.railway.app';
 }
 
 export const environment = {

@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 import { environment } from '../../environments/environment';
 
 export interface DurationTier {
@@ -307,8 +307,35 @@ export class BookingApiService {
     );
   }
 
+  resolveMediaUrl(url: string): string {
+    if (!url || !this.apiBaseUrl) return url;
+    const marker = '/api/media/file/';
+    const idx = url.indexOf(marker);
+    if (idx !== -1 && (url.startsWith('/') || url.startsWith('http://localhost:') || url.startsWith('http://127.0.0.1:'))) {
+      return `${this.apiBaseUrl}${url.slice(idx)}`;
+    }
+    return url;
+  }
+
   getSiteMediaConfig(): Observable<SiteMediaConfigResponse> {
-    return this.http.get<SiteMediaConfigResponse>(`${this.apiBaseUrl}/api/media/site-config`);
+    return this.http.get<SiteMediaConfigResponse>(`${this.apiBaseUrl}/api/media/site-config`).pipe(
+      map((cfg) => ({
+        slots: Object.fromEntries(
+          Object.entries(cfg.slots).map(([k, slot]) => [
+            k,
+            { ...slot, url: this.resolveMediaUrl(slot.url) },
+          ])
+        ),
+        gallery_cards: cfg.gallery_cards.map((card) => ({
+          ...card,
+          cover_url: this.resolveMediaUrl(card.cover_url),
+          slides: (card.slides || []).map((s) => ({
+            ...s,
+            url: this.resolveMediaUrl(s.url),
+          })),
+        })),
+      }))
+    );
   }
 
   submitInquiry(payload: InquiryCreateRequest): Observable<InquiryRecord> {
@@ -393,7 +420,14 @@ export class BookingApiService {
   }
 
   adminListBookings(): Observable<BookingRecord[]> {
-    return this.http.get<BookingRecord[]>(`${this.apiBaseUrl}/admin/bookings`);
+    return this.http.get<BookingRecord[]>(`${this.apiBaseUrl}/admin/bookings`).pipe(
+      map((items) =>
+        items.map((b) => ({
+          ...b,
+          payment_proof_url: b.payment_proof_url ? this.resolveMediaUrl(b.payment_proof_url) : '',
+        }))
+      )
+    );
   }
 
   adminUpdateBookingStatus(
@@ -421,9 +455,17 @@ export class BookingApiService {
 
   // ---- Admin Media, Slots & Gallery ----
   adminListMedia(): Observable<{ storage_mode: string; items: MediaAsset[] }> {
-    return this.http.get<{ storage_mode: string; items: MediaAsset[] }>(
-      `${this.apiBaseUrl}/admin/media`
-    );
+    return this.http
+      .get<{ storage_mode: string; items: MediaAsset[] }>(`${this.apiBaseUrl}/admin/media`)
+      .pipe(
+        map((res) => ({
+          ...res,
+          items: res.items.map((item) => ({
+            ...item,
+            url: this.resolveMediaUrl(item.url),
+          })),
+        }))
+      );
   }
 
   adminUploadMedia(
