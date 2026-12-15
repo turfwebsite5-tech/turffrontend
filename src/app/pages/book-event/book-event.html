@@ -1,0 +1,590 @@
+<app-hero
+  eyebrow="Unleash Syndicates • Event & Tournament Booking"
+  title="BOOK YOUR EVENT."
+  subtitle="Select an available event date, choose your duration package, configure add-ons, and complete UPI payment for confirmation."
+  backgroundImage="images/arena-real-bg.jpg"
+  imageAlt="Unleash Syndicates indoor badminton arena"
+  variant="subpage"
+/>
+
+<section class="section section--void booking-section">
+  <div class="container">
+    @if (apiError()) {
+      <div class="api-alert" role="alert">
+        <div>
+          <strong>Backend Connection Required</strong>
+          <p>{{ apiError() }}</p>
+        </div>
+        <button type="button" class="btn btn--ghost" (click)="loadPricing(); loadAvailability(currentMonth())">
+          Retry Connection
+        </button>
+      </div>
+    }
+
+    @if (awaitingPaymentBooking(); as pending) {
+      <!-- STEP 5: UPI QR PAYMENT & PROOF SUBMISSION -->
+      <div class="upi-payment-card">
+        <div class="upi-payment-card__header">
+          <div>
+            <span class="eyebrow">Step 05 &bull; UPI Payment</span>
+            <h2 class="display-heading">SCAN &amp; PAY VIA PHONEPE / UPI</h2>
+            <p class="lead-copy upi-payment-card__sub">
+              <span class="booking-slot-badge">{{ pending.booking_reference }}</span> &bull;
+              <strong>{{ pending.event_date }}</strong>
+              @if (pending.time_slot_label) {
+                ({{ pending.time_slot_label }})
+              }
+              is held. Complete the UPI payment below and submit your UTR / Transaction ID for admin verification.
+            </p>
+          </div>
+          <div class="upi-amount-badge">
+            <span>Payable (Incl. 18% GST)</span>
+            <strong>{{ formatInr(pending.pricing.grand_total) }}</strong>
+          </div>
+        </div>
+
+        <div class="upi-payment-grid">
+          <!-- QR & Quick Actions -->
+          <div class="upi-qr-column">
+            <div class="upi-qr-frame">
+              <img
+                src="images/upi-qr-ybl.jpg"
+                alt="PhonePe UPI QR Code for 9600186382@ybl — MOHAMMED OMAR YASEEN"
+                class="upi-qr-img"
+              />
+            </div>
+
+            <div class="upi-id-box">
+              <div>
+                <span class="upi-id-box__label">Payee: {{ payeeName }}</span>
+                <strong class="upi-id-box__val">{{ upiId }}</strong>
+              </div>
+              <button type="button" class="btn btn--ghost upi-copy-btn" (click)="copyUpiId()">
+                {{ copiedUpi() ? 'Copied!' : 'Copy UPI ID' }}
+              </button>
+            </div>
+
+            <a [href]="upiDeepLink()" class="btn btn--primary upi-app-btn">
+              <span>Pay {{ formatInr(pending.pricing.grand_total) }} in UPI App</span>
+              <svg lucideIcon="arrow-up-right" [size]="18" [strokeWidth]="2.2"></svg>
+            </a>
+            <p class="upi-hint">
+              On mobile, tap the button above to open PhonePe, GPay, Paytm, or BHIM directly with the amount pre-filled.
+            </p>
+          </div>
+
+          <!-- UTR + Screenshot Upload Form -->
+          <div class="upi-proof-column">
+            <h3 class="upi-proof-title">Submit Payment Confirmation</h3>
+            <p class="upi-proof-copy">
+              After paying via UPI, enter the 12-digit Transaction / UTR Reference Number (and attach a screenshot if handy). Our admin team will verify and confirm your booking.
+            </p>
+
+            <div class="field" style="margin-bottom: 1.15rem;">
+              <label for="utrInput" class="field__label">UPI Transaction ID / UTR Number *</label>
+              <input
+                id="utrInput"
+                type="text"
+                [ngModel]="utrNumber()"
+                (ngModelChange)="utrNumber.set($event)"
+                placeholder="e.g., 434512345678 or T241212..."
+                class="field__control"
+              />
+            </div>
+
+            <div class="field" style="margin-bottom: 1.35rem;">
+              <label for="proofFile" class="field__label">Payment Screenshot (Optional — JPG, PNG, HEIC)</label>
+              <label class="proof-upload-box">
+                <input
+                  id="proofFile"
+                  type="file"
+                  accept=".jpg,.jpeg,.png,.heic,.heif,.webp"
+                  (change)="onProofFileSelected($event)"
+                />
+                <span>
+                  {{ screenshotFile() ? 'Selected: ' + screenshotFile()!.name : 'Click to attach UPI payment screenshot' }}
+                </span>
+              </label>
+            </div>
+
+            @if (proofError()) {
+              <p class="checkout-error" role="alert">{{ proofError() }}</p>
+            }
+
+            <button
+              type="button"
+              class="btn btn--primary checkout-submit"
+              [disabled]="proofSubmitting()"
+              (click)="submitPaymentProof()"
+            >
+              <span>{{ proofSubmitting() ? 'Submitting Proof...' : 'Submit Payment for Admin Verification' }}</span>
+              <svg lucideIcon="send" [size]="17" [strokeWidth]="2.1"></svg>
+            </button>
+
+            <div class="upi-breakdown-mini">
+              <span><strong>Booking Ref:</strong> {{ pending.booking_reference }}</span>
+              <span><strong>Organization:</strong> {{ pending.company_name }}</span>
+              <span>
+                <strong>Schedule:</strong> {{ pending.event_date }}
+                @if (pending.time_slot_label) {
+                  &bull; {{ pending.time_slot_label }}
+                }
+                ({{ pending.duration_hours }} Hours)
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    } @else if (confirmedBooking(); as booking) {
+      <div class="confirmation-card">
+        <div class="confirmation-card__icon" aria-hidden="true">
+          <svg lucideIcon="circle-check" [size]="32" [strokeWidth]="2"></svg>
+        </div>
+        <span class="eyebrow">Payment Details Submitted</span>
+        <h2 class="display-heading">PENDING ADMIN VERIFICATION.</h2>
+        <p class="lead-copy confirmation-card__sub">
+          Thank you! Your booking <strong>{{ booking.booking_reference }}</strong> for
+          <strong>{{ booking.event_date }}</strong>
+          @if (booking.time_slot_label) {
+            (<strong>{{ booking.time_slot_label }}</strong> &bull; {{ booking.duration_hours }} Hours)
+          } @else {
+            ({{ booking.duration_hours }} Hours)
+          }
+          and UPI reference <strong>{{ booking.utr_number }}</strong> have been sent to our admin team.
+        </p>
+
+        <div class="confirmation-card__summary">
+          <div class="confirmation-row">
+            <span>Organization / Event</span>
+            <strong>{{ booking.company_name }} &bull; {{ booking.event_title }}</strong>
+          </div>
+          <div class="confirmation-row">
+            <span>UPI Reference (UTR)</span>
+            <strong>{{ booking.utr_number }}</strong>
+          </div>
+          <div class="confirmation-row">
+            <span>Base Package ({{ booking.duration_hours }} hrs)</span>
+            <strong>{{ formatInr(booking.pricing.base_package_price) }}</strong>
+          </div>
+          @if (booking.add_ons.length > 0) {
+            <div class="confirmation-row">
+              <span>Add-Ons ({{ booking.add_ons.length }} selected)</span>
+              <strong>{{ formatInr(booking.pricing.add_ons_total) }}</strong>
+            </div>
+          }
+          <div class="confirmation-row">
+            <span>GST (18%)</span>
+            <strong>{{ formatInr(booking.pricing.gst_amount) }}</strong>
+          </div>
+          <div class="confirmation-row confirmation-row--total">
+            <span>Total Event Value</span>
+            <strong>{{ formatInr(booking.pricing.grand_total) }}</strong>
+          </div>
+        </div>
+
+        <p class="confirmation-card__note">
+          Once our admin verifies the UPI receipt on <strong>9600186382@ybl</strong>, your event status turns <strong>Confirmed</strong> and our team will reach out on <strong>{{ booking.phone }}</strong>.
+        </p>
+
+        <button type="button" class="btn btn--primary" (click)="startNewBooking()">
+          <span>Book Another Event</span>
+          <svg lucideIcon="arrow-right" [size]="17"></svg>
+        </button>
+      </div>
+    } @else {
+      <div class="booking-layout">
+        <!-- LEFT CONFIGURATOR -->
+        <div class="booking-steps">
+          <!-- STEP 1: CALENDAR -->
+          <section class="step-card">
+            <div class="step-card__header">
+              <div>
+                <span class="step-card__num">Step 01</span>
+                <h2 class="step-card__title">Select Event Date</h2>
+              </div>
+              <div class="calendar-legend">
+                <span class="legend-item legend-item--green"><i></i> Available</span>
+                <span class="legend-item legend-item--red"><i></i> Unavailable</span>
+              </div>
+            </div>
+
+            <div class="calendar-toolbar">
+              <button type="button" class="calendar-nav-btn" (click)="shiftMonth(-1)" aria-label="Previous month">
+                &lsaquo;
+              </button>
+              <span class="calendar-month-title">{{ monthLabel() }}</span>
+              <button type="button" class="calendar-nav-btn" (click)="shiftMonth(1)" aria-label="Next month">
+                &rsaquo;
+              </button>
+            </div>
+
+            <div class="calendar-weekdays">
+              @for (day of weekdays; track day) {
+                <span>{{ day }}</span>
+              }
+            </div>
+
+            <div class="calendar-grid" [class.is-loading]="calendarLoading()">
+              @for (cell of calendarCells(); track $index) {
+                @if (!cell.info) {
+                  <div class="calendar-cell calendar-cell--empty"></div>
+                } @else {
+                  <button
+                    type="button"
+                    class="calendar-day"
+                    [class.calendar-day--green]="cell.info.color === 'green'"
+                    [class.calendar-day--red]="cell.info.color === 'red'"
+                    [class.is-selected]="selectedDate() === cell.info.date"
+                    [disabled]="!cell.info.selectable"
+                    (click)="selectDate(cell.info)"
+                    [attr.aria-label]="cell.info.date + ' ' + cell.info.status"
+                  >
+                    <span>{{ cell.dayNumber }}</span>
+                    @if (cell.info.partial) {
+                      <small class="calendar-day__sub">Slots</small>
+                    }
+                  </button>
+                }
+              }
+            </div>
+
+            @if (selectedDate()) {
+              <div class="selected-date-pill">
+                <svg lucideIcon="calendar" [size]="16"></svg>
+                <span>
+                  Selected Event Date: <strong>{{ selectedDate() }}</strong>
+                  @if (selectedSlotLabel()) {
+                    &bull; <strong>{{ selectedSlotLabel() }}</strong>
+                  }
+                </span>
+              </div>
+            }
+          </section>
+
+          <!-- STEP 2: DURATION PACKAGES, TIME WINDOW & INCLUSIONS -->
+          @if (pricing(); as catalog) {
+            <section class="step-card">
+              <div class="step-card__header">
+                <div>
+                  <span class="step-card__num">Step 02</span>
+                  <h2 class="step-card__title">Choose Duration &amp; Time Slot</h2>
+                </div>
+                <span class="step-card__meta">Live Pricing &amp; Slots From Server</span>
+              </div>
+
+              <div class="duration-grid">
+                @for (tier of catalog.durations; track tier.hours) {
+                  <button
+                    type="button"
+                    class="duration-card"
+                    [class.is-active]="selectedDuration() === tier.hours"
+                    [class.is-disabled]="!isDurationFit(tier.hours)"
+                    [disabled]="!isDurationFit(tier.hours)"
+                    (click)="selectDuration(tier.hours)"
+                  >
+                    <span class="duration-card__hrs">{{ tier.label }}</span>
+                    <strong class="duration-card__price">{{ formatInr(tier.base_price) }}</strong>
+                    <span class="duration-card__sub">
+                      {{ isDurationFit(tier.hours) ? 'Court & Event Operations' : 'No Slots Fit On Date' }}
+                    </span>
+                  </button>
+                }
+              </div>
+
+              <!-- TIME SLOT PICKER FOR SELECTED DATE -->
+              <div class="time-slots-panel">
+                <div class="time-slots-panel__head">
+                  <h3 class="inclusions-box__title" style="margin: 0;">
+                    Select {{ selectedDuration() }}-Hour Event Time Window
+                  </h3>
+                  @if (dateSlots(); as ds) {
+                    <span class="time-slots-meta">
+                      Arena Hours: {{ formatHour(ds.open_hour) }} &ndash; {{ formatHour(ds.close_hour) }}
+                      @if (ds.buffer_hours > 0) {
+                        &bull; {{ ds.buffer_hours }} hr turnaround gap
+                      }
+                    </span>
+                  }
+                </div>
+
+                @if (!selectedDate()) {
+                  <p class="time-slots-hint">
+                    Pick a green date on the calendar above to see available start times (for example, morning 8:00 AM – 2:00 PM or afternoon 3:00 PM – 9:00 PM).
+                  </p>
+                } @else if (slotsLoading()) {
+                  <p class="time-slots-hint">Checking open time windows for {{ selectedDate() }}...</p>
+                } @else if (availableStartSlots().length === 0) {
+                  <p class="time-slots-hint is-warn">
+                    No {{ selectedDuration() }}-hour slots fit on {{ selectedDate() }}. Choose another available duration package above or pick another date.
+                  </p>
+                } @else {
+                  <div class="time-slot-grid">
+                    @for (slot of availableStartSlots(); track slot.start_hour) {
+                      <button
+                        type="button"
+                        class="time-slot-btn"
+                        [class.is-active]="selectedStartHour() === slot.start_hour"
+                        (click)="selectStartHour(slot.start_hour)"
+                      >
+                        <strong>{{ slot.label }}</strong>
+                        <span>{{ slot.duration_hours }} hrs available</span>
+                      </button>
+                    }
+                  </div>
+                }
+              </div>
+
+              <div class="inclusions-box">
+                <h3 class="inclusions-box__title">Included With Base Package</h3>
+                <div class="inclusions-list">
+                  @for (inc of catalog.included_items; track inc.name) {
+                    <div class="inclusion-pill">
+                      <svg lucideIcon="circle-check" [size]="16"></svg>
+                      <span>{{ inc.name }}</span>
+                    </div>
+                  }
+                </div>
+
+                <div class="court-policy-banner" role="note">
+                  <svg lucideIcon="shield-check" [size]="17"></svg>
+                  <span>
+                    <strong>Court Footwear Policy:</strong> Only non-marking badminton shoes are allowed on court — marking shoes and barefoot play are not allowed.
+                  </span>
+                </div>
+              </div>
+            </section>
+
+            <!-- STEP 3: ADD-ONS -->
+            <section class="step-card">
+              <div class="step-card__header">
+                <div>
+                  <span class="step-card__num">Step 03</span>
+                  <h2 class="step-card__title">Event Add-Ons ({{ selectedDuration() }} hrs rates)</h2>
+                </div>
+              </div>
+
+              <div class="addons-list">
+                @for (addon of catalog.add_ons; track addon.id) {
+                  <div class="addon-row" [class.is-selected]="getQuantity(addon.id) > 0">
+                    <div class="addon-row__info">
+                      <h3 class="addon-row__name">{{ addon.name }}</h3>
+                      <p class="addon-row__price">
+                        {{ formatInr(getAddOnPrice(addon)) }}
+                        <span>/ {{ addon.unit_label }}</span>
+                      </p>
+                    </div>
+
+                    <div class="addon-row__controls">
+                      @if (addon.pricing_type === 'toggle') {
+                        <button
+                          type="button"
+                          class="addon-toggle-btn"
+                          [class.is-on]="getQuantity(addon.id) > 0"
+                          (click)="toggleAddOn(addon)"
+                        >
+                          {{ getQuantity(addon.id) > 0 ? 'Added' : 'Add' }}
+                        </button>
+                      } @else {
+                        <div class="qty-stepper">
+                          <button
+                            type="button"
+                            class="qty-btn"
+                            [disabled]="getQuantity(addon.id) <= 0"
+                            (click)="adjustQuantity(addon, -1)"
+                            [attr.aria-label]="'Decrease ' + addon.name"
+                          >
+                            &minus;
+                          </button>
+                          <span class="qty-val">{{ getQuantity(addon.id) }}</span>
+                          <button
+                            type="button"
+                            class="qty-btn"
+                            [disabled]="getQuantity(addon.id) >= addon.max_quantity"
+                            (click)="adjustQuantity(addon, 1)"
+                            [attr.aria-label]="'Increase ' + addon.name"
+                          >
+                            +
+                          </button>
+                        </div>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+            </section>
+          }
+
+          <!-- STEP 4: ORGANIZER DETAILS -->
+          <section class="step-card">
+            <div class="step-card__header">
+              <div>
+                <span class="step-card__num">Step 04</span>
+                <h2 class="step-card__title">Organizer &amp; Company Details</h2>
+              </div>
+            </div>
+
+            <form [formGroup]="bookingForm" (ngSubmit)="submitBooking()" class="organizer-form" novalidate>
+              <div class="form-row">
+                <div class="field">
+                  <label for="organizerName" class="field__label">Organizer Full Name *</label>
+                  <input
+                    id="organizerName"
+                    type="text"
+                    formControlName="organizer_name"
+                    placeholder="e.g., Karthik Sundar"
+                    class="field__control"
+                    [class.is-invalid]="hasError('organizer_name')"
+                  />
+                  @if (hasError('organizer_name')) {
+                    <span class="field__error">Enter organizer name (min 2 characters).</span>
+                  }
+                </div>
+
+                <div class="field">
+                  <label for="companyName" class="field__label">Company / Organization *</label>
+                  <input
+                    id="companyName"
+                    type="text"
+                    formControlName="company_name"
+                    placeholder="e.g., Acme Tech India"
+                    class="field__control"
+                    [class.is-invalid]="hasError('company_name')"
+                  />
+                  @if (hasError('company_name')) {
+                    <span class="field__error">Enter company or organization name.</span>
+                  }
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="field">
+                  <label for="orgPhone" class="field__label">Phone Number *</label>
+                  <input
+                    id="orgPhone"
+                    type="tel"
+                    formControlName="phone"
+                    placeholder="9600186382"
+                    class="field__control"
+                    [class.is-invalid]="hasError('phone')"
+                  />
+                  @if (hasError('phone')) {
+                    <span class="field__error">Enter a valid phone number.</span>
+                  }
+                </div>
+
+                <div class="field">
+                  <label for="orgEmail" class="field__label">Email Address *</label>
+                  <input
+                    id="orgEmail"
+                    type="email"
+                    formControlName="email"
+                    placeholder="events@company.com"
+                    class="field__control"
+                    [class.is-invalid]="hasError('email')"
+                  />
+                  @if (hasError('email')) {
+                    <span class="field__error">Enter a valid email address.</span>
+                  }
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="eventTitle" class="field__label">Event / Tournament Title</label>
+                <input
+                  id="eventTitle"
+                  type="text"
+                  formControlName="event_title"
+                  placeholder="e.g., Annual Corporate Badminton Championship"
+                  class="field__control"
+                />
+              </div>
+
+              <div class="field">
+                <label for="orgNotes" class="field__label">Additional Notes</label>
+                <textarea
+                  id="orgNotes"
+                  rows="3"
+                  formControlName="notes"
+                  placeholder="Expected team count, staging notes, or timing preference..."
+                  class="field__control"
+                ></textarea>
+              </div>
+            </form>
+          </section>
+        </div>
+
+        <!-- RIGHT STICKY CHECKOUT PANEL -->
+        <aside class="checkout-panel">
+          <div class="checkout-card">
+            <span class="eyebrow">Check Out Summary</span>
+            <h2 class="checkout-card__title">EVENT ESTIMATE</h2>
+
+            <div class="checkout-meta">
+              <div class="checkout-line">
+                <span>Event Date</span>
+                <strong [class.is-missing]="!selectedDate()">
+                  {{ selectedDate() || 'Select a green date' }}
+                </strong>
+              </div>
+              <div class="checkout-line">
+                <span>Time Window</span>
+                <strong [class.is-missing]="!selectedSlotLabel()">
+                  {{ selectedSlotLabel() || 'Select a start time' }}
+                </strong>
+              </div>
+              <div class="checkout-line">
+                <span>Duration Package ({{ selectedDuration() }} hrs)</span>
+                <strong>{{ formatInr(basePrice()) }}</strong>
+              </div>
+            </div>
+
+            @if (selectedAddOnLines().length > 0) {
+              <div class="checkout-addons">
+                <span class="checkout-subhead">Selected Add-Ons</span>
+                @for (line of selectedAddOnLines(); track line.item.id) {
+                  <div class="checkout-line">
+                    <span>{{ line.item.name }} &times; {{ line.quantity }}</span>
+                    <strong>{{ formatInr(line.lineTotal) }}</strong>
+                  </div>
+                }
+              </div>
+            }
+
+            <div class="checkout-totals">
+              <div class="checkout-line">
+                <span>Subtotal</span>
+                <strong>{{ formatInr(subtotal()) }}</strong>
+              </div>
+              <div class="checkout-line">
+                <span>GST (18%)</span>
+                <strong>{{ formatInr(gstAmount()) }}</strong>
+              </div>
+              <div class="checkout-grand">
+                <span>Total Value (Incl. GST)</span>
+                <strong>{{ formatInr(grandTotal()) }}</strong>
+              </div>
+            </div>
+
+            @if (submitError()) {
+              <p class="checkout-error" role="alert">{{ submitError() }}</p>
+            }
+
+            <button
+              type="button"
+              class="btn btn--primary checkout-submit"
+              [disabled]="submitting() || pricingLoading()"
+              (click)="submitBooking()"
+            >
+              <span>{{ submitting() ? 'Reserving Date...' : 'Proceed to UPI Payment' }}</span>
+              <svg lucideIcon="arrow-right" [size]="18" [strokeWidth]="2.2"></svg>
+            </button>
+
+            <p class="checkout-note">
+              Next step displays our PhonePe / UPI QR (<strong>9600186382@ybl</strong>) to complete payment and submit your UTR reference.
+            </p>
+          </div>
+        </aside>
+      </div>
+    }
+  </div>
+</section>

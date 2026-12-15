@@ -1,0 +1,16 @@
+<div class="venue-card" [class.venue-card--placeholder]="spec().isPlaceholder">
+  <div class="venue-card__icon" aria-hidden="true">
+    <svg [lucideIcon]="spec().icon" [size]="20" [strokeWidth]="1.8"></svg>
+  </div>
+
+  <div class="venue-card__body">
+    <div class="venue-card__header">
+      <span class="venue-card__label">{{ spec().label }}</span>
+      @if (spec().isPlaceholder) {
+        <span class="venue-card__badge">Editable</span>
+      }
+    </div>
+    <p class="venue-card__value">{{ spec().value }}</p>
+    <p class="venue-card__note">{{ spec().note }}</p>
+  </div>
+</div>

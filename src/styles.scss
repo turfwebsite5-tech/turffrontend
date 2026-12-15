@@ -1,0 +1,302 @@
+/* ==========================================================================
+   UNLEASH SYNDICATES — GLOBAL DESIGN SYSTEM
+   Vibrant Tournament Palette harmonized with the Unleash Syndicates logo:
+   - Void Obsidian (#040507 / #0a0c10)
+   - Brushed Chrome Platinum (#f4f5f7) & Silver (#c3c4c6)
+   - Warm Gold-Champagne Specular Flare (#f0c27b / #e3c8ac)
+   - Vibrant Court Emerald (#16c98a) echoing the real arena court mat
+   ========================================================================== */
+
+:root {
+  /* Core Surfaces */
+  --bg-void: #040507;
+  --bg-arena: #090c10;
+  --bg-surface: #10141b;
+  --bg-surface-elevated: #171d26;
+  --bg-glass: rgba(7, 9, 13, 0.86);
+
+  /* Logo-Derived Chrome Tones */
+  --text-platinum: #f4f5f7;
+  --text-silver: #c3c4c6;
+  --text-steel: #878d95;
+  --text-muted: #686e76;
+
+  /* Logo Gold-Champagne Flare + Vibrant Court Emerald */
+  --accent-flare: #f0c27b;
+  --accent-flare-bright: #fae0b4;
+  --accent-flare-deep: #c48f47;
+  --accent-flare-subtle: rgba(240, 194, 123, 0.14);
+
+  --accent-emerald: #16c98a;
+  --accent-emerald-bright: #34e6a7;
+  --accent-emerald-subtle: rgba(22, 201, 138, 0.14);
+
+  /* Metallic Hairline Borders */
+  --border-hairline: rgba(195, 196, 198, 0.15);
+  --border-chrome: rgba(244, 245, 247, 0.25);
+  --border-flare: rgba(240, 194, 123, 0.48);
+  --border-emerald: rgba(22, 201, 138, 0.42);
+
+  /* Typography */
+  --font-display: 'Barlow Condensed', Impact, 'Arial Narrow', sans-serif;
+  --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* Spacing & Layout */
+  --container-max: 1280px;
+  --nav-height: 82px;
+  --radius-sm: 4px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+
+  /* Elevation & Motion */
+  --shadow-card: 0 20px 48px rgba(0, 0, 0, 0.58);
+  --shadow-flare: 0 12px 34px rgba(240, 194, 123, 0.22);
+  --ease-athletic: cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-base: 280ms var(--ease-athletic);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+  background-color: var(--bg-void);
+  color: var(--text-platinum);
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-body);
+  background-color: var(--bg-void);
+  color: var(--text-platinum);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-flare);
+  outline-offset: 3px;
+}
+
+/* Custom Dark Metallic Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-void);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #272c35;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-flare-deep);
+}
+
+/* Shared Layout Primitives */
+.container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 3rem);
+}
+
+.section {
+  padding-block: clamp(4.25rem, 8vw, 7.25rem);
+  position: relative;
+}
+
+.section--arena {
+  background:
+    radial-gradient(ellipse 70% 50% at 15% 15%, rgba(22, 201, 138, 0.06) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 85% 85%, rgba(240, 194, 123, 0.06) 0%, transparent 60%),
+    var(--bg-arena);
+  border-top: 1px solid var(--border-hairline);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.section--void {
+  background-color: var(--bg-void);
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--accent-emerald-bright);
+  margin-bottom: 1rem;
+}
+
+.eyebrow::before {
+  content: '';
+  display: inline-block;
+  width: 26px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent-emerald-bright), var(--accent-flare));
+}
+
+.display-heading {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2.4rem, 5vw, 4.25rem);
+  line-height: 0.96;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  margin: 0;
+  color: var(--text-platinum);
+}
+
+.metallic-text {
+  background: linear-gradient(135deg, #ffffff 0%, #d4d8de 45%, #f0c27b 80%, #16c98a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.lead-copy {
+  font-size: clamp(1rem, 1.4vw, 1.15rem);
+  color: var(--text-silver);
+  line-height: 1.75;
+  max-width: 62ch;
+}
+
+/* Shared Brand Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  padding: 0.95rem 1.85rem;
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform var(--transition-base),
+    box-shadow var(--transition-base),
+    background-color var(--transition-base),
+    border-color var(--transition-base),
+    color var(--transition-base);
+}
+
+.btn--primary {
+  background: linear-gradient(135deg, var(--accent-flare-bright) 0%, var(--accent-flare) 55%, var(--accent-flare-deep) 100%);
+  color: var(--bg-void);
+  box-shadow: var(--shadow-flare);
+}
+
+.btn--primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.5) 50%, transparent 75%);
+  transform: translateX(-120%);
+  transition: transform 600ms var(--ease-athletic);
+}
+
+.btn--primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 38px rgba(240, 194, 123, 0.34);
+}
+
+.btn--primary:hover::after {
+  transform: translateX(120%);
+}
+
+.btn--ghost {
+  background: rgba(16, 20, 27, 0.78);
+  color: var(--text-platinum);
+  border-color: var(--border-chrome);
+  backdrop-filter: blur(8px);
+}
+
+.btn--ghost:hover {
+  border-color: var(--accent-emerald-bright);
+  color: var(--accent-emerald-bright);
+  background: rgba(22, 201, 138, 0.1);
+  transform: translateY(-2px);
+}
+
+.btn--full-mobile {
+  @media (max-width: 640px) {
+    width: 100%;
+  }
+}
+
+/* Scroll Reveal Animation */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 650ms var(--ease-athletic),
+    transform 650ms var(--ease-athletic);
+  will-change: opacity, transform;
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+  will-change: auto;
+}
+
+.reveal-delay-1 { transition-delay: 80ms; }
+.reveal-delay-2 { transition-delay: 160ms; }
+.reveal-delay-3 { transition-delay: 240ms; }
+.reveal-delay-4 { transition-delay: 320ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .btn,
+  .btn::after {
+    transition: none;
+  }
+}

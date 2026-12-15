@@ -1,0 +1,176 @@
+<div class="gallery">
+  <div class="gallery__filters" role="tablist" aria-label="Filter gallery by category">
+    @for (filter of filters; track filter) {
+      <button
+        type="button"
+        role="tab"
+        [attr.aria-selected]="activeFilter() === filter"
+        class="gallery__filter-btn"
+        [class.is-active]="activeFilter() === filter"
+        (click)="setFilter(filter)"
+      >
+        {{ filter }}
+      </button>
+    }
+  </div>
+
+  <div class="gallery__grid">
+    @for (item of filteredItems(); track item.id) {
+      @let cardImages = getCardImageSlides(item);
+      @let activeImgIdx = getCardImageIndex(item);
+      <button
+        type="button"
+        class="gallery__card"
+        [class.gallery__card--featured]="item.featured && activeFilter() === 'All'"
+        (mouseenter)="hoveredCardId.set(item.id)"
+        (mouseleave)="hoveredCardId.set(null)"
+        (click)="openLightbox(item)"
+        [attr.aria-label]="'View ' + item.title"
+      >
+        @if (cardImages.length > 0) {
+          @for (img of cardImages; track img.url + '-' + $index) {
+            <img
+              [src]="img.url"
+              [alt]="img.alt || item.alt || item.title"
+              class="gallery__img"
+              [class.is-active]="$index === activeImgIdx"
+              decoding="async"
+            />
+          }
+        } @else {
+          <div class="gallery__video-placeholder">
+            <span class="gallery__category">Video Highlight</span>
+            <strong>Click to watch</strong>
+          </div>
+        }
+
+        @if (cardImages.length > 1) {
+          <span class="gallery__count-pill">
+            {{ activeImgIdx + 1 }} / {{ cardImages.length }} Photos
+          </span>
+        } @else if (item.slides.length > 1) {
+          <span class="gallery__count-pill">
+            {{ item.slides.length }} Media
+          </span>
+        }
+
+        <div class="gallery__overlay">
+          <div class="gallery__meta">
+            <span class="gallery__category">{{ item.category }}</span>
+            <h3 class="gallery__title">{{ item.title }}</h3>
+            <p class="gallery__caption">{{ item.caption }}</p>
+          </div>
+          <span class="gallery__zoom" aria-hidden="true">
+            <svg lucideIcon="zoom-in" [size]="18" [strokeWidth]="2"></svg>
+          </span>
+        </div>
+      </button>
+    }
+  </div>
+
+  @if (selectedCard(); as card) {
+    <div
+      class="lightbox"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="card.title"
+      (click)="closeLightbox()"
+    >
+      <div class="lightbox__panel" (click)="$event.stopPropagation()">
+        <button
+          type="button"
+          class="lightbox__close"
+          aria-label="Close media preview"
+          (click)="closeLightbox()"
+        >
+          <svg lucideIcon="x" [size]="22"></svg>
+        </button>
+
+        <div class="lightbox__stage" (click)="onStageClick($event)">
+          @for (slide of activeSlides(); track slide.url + '-' + $index) {
+            @if (slide.media_type === 'video') {
+              @if (slideIndex() === $index) {
+                <div class="lightbox__slide is-active">
+                  <video
+                    [src]="slide.url"
+                    class="lightbox__img"
+                    controls
+                    autoplay
+                    playsinline
+                    preload="metadata"
+                  ></video>
+                </div>
+              }
+            } @else {
+              <div class="lightbox__slide" [class.is-active]="slideIndex() === $index">
+                <img
+                  [src]="slide.url"
+                  [alt]="slide.alt || card.title"
+                  class="lightbox__img"
+                  decoding="async"
+                />
+              </div>
+            }
+          }
+
+          @if (canNavigate()) {
+            <button
+              type="button"
+              class="lightbox__nav lightbox__nav--prev"
+              aria-label="Previous image"
+              (click)="prevSlide($event)"
+            >
+              &#10094;
+            </button>
+            <button
+              type="button"
+              class="lightbox__nav lightbox__nav--next"
+              aria-label="Next image"
+              (click)="nextSlide($event)"
+            >
+              &#10095;
+            </button>
+
+            @if (activeSlides().length > 1) {
+              <span class="lightbox__counter">
+                {{ slideIndex() + 1 }} / {{ activeSlides().length }}
+              </span>
+            }
+          }
+        </div>
+
+        <div class="lightbox__info">
+          <div class="lightbox__info-top">
+            <div>
+              <span class="gallery__category">{{ card.category }}</span>
+              <h3 class="lightbox__title">{{ card.title }}</h3>
+              <p class="lightbox__caption">
+                {{ currentSlide()?.caption || card.caption }}
+              </p>
+            </div>
+          </div>
+
+          @if (activeSlides().length > 1) {
+            <div class="lightbox__thumbs">
+              @for (s of activeSlides(); track $index) {
+                <button
+                  type="button"
+                  class="lightbox__thumb"
+                  [class.is-active]="slideIndex() === $index"
+                  (click)="goToSlide($index, $event)"
+                  [attr.aria-label]="'Go to slide ' + ($index + 1)"
+                >
+                  @if (s.media_type === 'video') {
+                    <span class="lightbox__thumb-video">VIDEO</span>
+                  } @else {
+                    <img [src]="s.url" [alt]="s.alt || ''" />
+                  }
+                </button>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  }
+</div>

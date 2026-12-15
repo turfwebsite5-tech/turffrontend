@@ -1,0 +1,261 @@
+.section-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2rem;
+  margin-bottom: clamp(2.25rem, 4vw, 3.25rem);
+
+  @media (max-width: 900px) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+}
+
+.section-header__aside {
+  margin: 0;
+  max-width: 44ch;
+  font-size: 0.98rem;
+}
+
+/* 1. Venue & Court Facilities Grid */
+.venue-facilities-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 1.35rem;
+
+  @media (max-width: 1024px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @media (max-width: 640px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.vfac-card {
+  grid-column: span 2;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(1.5rem, 2.6vw, 2.15rem);
+  border-radius: var(--radius-md);
+  background: linear-gradient(160deg, var(--bg-surface-elevated) 0%, var(--bg-surface) 100%);
+  border: 1px solid var(--border-hairline);
+  transition: transform var(--transition-base), border-color var(--transition-base), box-shadow var(--transition-base);
+
+  @media (max-width: 1024px) {
+    grid-column: span 1;
+  }
+
+  &--highlight {
+    grid-column: span 3;
+    border-color: var(--border-emerald);
+    background:
+      radial-gradient(circle at 90% 10%, rgba(22, 201, 138, 0.12) 0%, transparent 55%),
+      linear-gradient(160deg, var(--bg-surface-elevated) 0%, var(--bg-surface) 100%);
+
+    @media (max-width: 1024px) {
+      grid-column: span 1;
+    }
+
+    &:last-child {
+      @media (max-width: 1024px) and (min-width: 641px) {
+        grid-column: span 2;
+      }
+    }
+  }
+
+  &:hover {
+    transform: translateY(-4px);
+    border-color: var(--border-flare);
+    box-shadow: var(--shadow-card);
+  }
+}
+
+.vfac-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.35rem;
+}
+
+.vfac-card__icon {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-emerald);
+  background: var(--accent-emerald-subtle);
+  color: var(--accent-emerald-bright);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.vfac-card__badges {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.vfac-card__badge {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 0.25rem 0.6rem;
+  border-radius: 3px;
+  background: var(--accent-flare-subtle);
+  border: 1px solid var(--border-flare);
+  color: var(--accent-flare);
+}
+
+.vfac-card__index {
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: rgba(195, 196, 198, 0.26);
+}
+
+.vfac-card__metric {
+  display: inline-block;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent-flare);
+  margin-bottom: 0.35rem;
+}
+
+.vfac-card__title {
+  margin: 0 0 0.65rem;
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--text-platinum);
+  line-height: 1.08;
+}
+
+.vfac-card__desc {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.68;
+  color: var(--text-silver);
+}
+
+/* 2. Services Pipeline */
+.services-pipeline {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.25rem;
+
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.svc-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.2rem;
+  padding: clamp(1.35rem, 2.5vw, 1.85rem);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  transition: border-color var(--transition-base), transform var(--transition-base);
+
+  &:hover {
+    border-color: var(--border-flare);
+    transform: translateY(-3px);
+
+    .svc-card__step {
+      color: var(--accent-flare);
+    }
+  }
+}
+
+.svc-card__step {
+  font-family: var(--font-display);
+  font-size: 2.25rem;
+  font-weight: 800;
+  line-height: 0.9;
+  color: rgba(22, 201, 138, 0.48);
+  flex-shrink: 0;
+  transition: color var(--transition-base);
+}
+
+.svc-card__body {
+  min-width: 0;
+}
+
+.svc-card__head {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin-bottom: 0.55rem;
+}
+
+.svc-card__icon {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-flare-subtle);
+  color: var(--accent-flare);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.svc-card__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--text-platinum);
+  line-height: 1.1;
+}
+
+.svc-card__desc {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.65;
+  color: var(--text-silver);
+}
+
+/* 3. Closing CTA */
+.facilities-cta {
+  background:
+    radial-gradient(circle at 50% 0%, rgba(22, 201, 138, 0.12) 0%, transparent 60%),
+    var(--bg-void);
+  text-align: center;
+}
+
+.facilities-cta__inner {
+  max-width: 740px;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.facilities-cta__heading {
+  font-size: clamp(2.5rem, 5.2vw, 4.35rem);
+}
+
+.facilities-cta__copy {
+  margin: 1.2rem auto 2.15rem;
+  text-align: center;
+}
+
+.facilities-cta__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+  width: 100%;
+}

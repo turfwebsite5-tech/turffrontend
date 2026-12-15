@@ -1,0 +1,100 @@
+<header class="navbar" [class.navbar--scrolled]="isScrolled() || mobileMenuOpen()">
+  <div class="container navbar__inner">
+    <a
+      routerLink="/"
+      class="navbar__brand"
+      aria-label="Unleash Syndicates Home"
+      (click)="closeMobileMenu()"
+    >
+      <img
+        [src]="data.brand.logoMark"
+        alt="Unleash Syndicates Emblem"
+        class="navbar__logo-mark"
+        width="54"
+        height="30"
+      />
+      <div class="navbar__wordmark">
+        <span class="navbar__title">UNLEASH</span>
+        <span class="navbar__subtitle">SYNDICATES</span>
+      </div>
+    </a>
+
+    <nav class="navbar__nav" aria-label="Primary Navigation">
+      <ul class="navbar__links">
+        @for (link of navLinks; track link.path) {
+          <li>
+            <a
+              [routerLink]="link.path"
+              routerLinkActive="is-active"
+              [routerLinkActiveOptions]="{ exact: link.exact }"
+              class="navbar__link"
+            >
+              {{ link.label }}
+            </a>
+          </li>
+        }
+      </ul>
+    </nav>
+
+    <div class="navbar__actions">
+      <a
+        routerLink="/book-event"
+        class="btn btn--primary navbar__cta"
+      >
+        <span>BOOK YOUR EVENT</span>
+        <svg lucideIcon="arrow-up-right" [size]="16" [strokeWidth]="2.2"></svg>
+      </a>
+
+      <button
+        type="button"
+        class="navbar__toggle"
+        [attr.aria-expanded]="mobileMenuOpen()"
+        aria-controls="mobile-nav-drawer"
+        aria-label="Toggle navigation menu"
+        (click)="toggleMobileMenu()"
+      >
+        <svg
+          [lucideIcon]="mobileMenuOpen() ? 'x' : 'menu'"
+          [size]="22"
+          [strokeWidth]="2"
+        ></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Drawer -->
+  <div
+    id="mobile-nav-drawer"
+    class="navbar__drawer"
+    [class.is-open]="mobileMenuOpen()"
+    [attr.aria-hidden]="!mobileMenuOpen()"
+  >
+    <div class="container navbar__drawer-inner">
+      <ul class="navbar__drawer-links">
+        @for (link of navLinks; track link.path) {
+          <li>
+            <a
+              [routerLink]="link.path"
+              routerLinkActive="is-active"
+              [routerLinkActiveOptions]="{ exact: link.exact }"
+              class="navbar__drawer-link"
+              (click)="closeMobileMenu()"
+            >
+              <span>{{ link.label }}</span>
+              <svg lucideIcon="chevron-right" [size]="18"></svg>
+            </a>
+          </li>
+        }
+      </ul>
+
+      <a
+        routerLink="/book-event"
+        class="btn btn--primary navbar__drawer-cta"
+        (click)="closeMobileMenu()"
+      >
+        <span>BOOK YOUR EVENT</span>
+        <svg lucideIcon="arrow-right" [size]="17" [strokeWidth]="2.2"></svg>
+      </a>
+    </div>
+  </div>
+</header>

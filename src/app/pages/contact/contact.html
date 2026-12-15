@@ -1,0 +1,250 @@
+<!-- 1. HERO HEADING -->
+<app-hero
+  eyebrow="Connect With Unleash Syndicates"
+  title="LET'S GET IN THE GAME."
+  subtitle="Planning a badminton tournament, corporate cup, or arena event? Reach out to book your dates with our team in Chennai."
+  backgroundImage="images/arena-real-bg.jpg"
+  imageAlt="Unleash Syndicates indoor badminton event arena"
+  variant="subpage"
+/>
+
+<!-- 2. CONTACT INFORMATION CARDS -->
+<section class="section section--void">
+  <div class="container">
+    <header class="contact-header" appScrollReveal>
+      <div>
+        <span class="eyebrow">Reach The Venue</span>
+        <h2 class="display-heading">CONTACT DETAILS.</h2>
+      </div>
+      <p class="lead-copy contact-header__aside">
+        Connect directly by phone or visit us at Kazura Garden 1st Main Road, Chennai - 600115 to discuss your upcoming event or tournament.
+      </p>
+    </header>
+
+    <div class="contact-cards-grid">
+      @for (card of data.contactCards; track card.label) {
+        <article class="contact-info-card" appScrollReveal>
+          <div class="contact-info-card__top">
+            <div class="contact-info-card__icon" aria-hidden="true">
+              <svg [lucideIcon]="card.icon" [size]="20" [strokeWidth]="1.9"></svg>
+            </div>
+            @if (card.isPlaceholder) {
+              <span class="contact-info-card__badge">Placeholder</span>
+            } @else {
+              <span class="contact-info-card__badge contact-info-card__badge--live">Verified</span>
+            }
+          </div>
+          <span class="contact-info-card__label">{{ card.label }}</span>
+          @if (card.href) {
+            <a
+              [href]="card.href"
+              [target]="card.href.startsWith('http') ? '_blank' : null"
+              [rel]="card.href.startsWith('http') ? 'noopener noreferrer' : null"
+              class="contact-info-card__value contact-info-card__value--link"
+            >
+              {{ card.value }}
+            </a>
+          } @else {
+            <p class="contact-info-card__value">{{ card.value }}</p>
+          }
+          <p class="contact-info-card__hint">{{ card.hint }}</p>
+        </article>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- 3 & 4. CONTACT FORM + GOOGLE MAPS -->
+<section id="inquiry-form" class="section section--arena">
+  <div class="container contact-workspace">
+    <!-- Form Panel -->
+    <div class="form-panel" appScrollReveal>
+      <span class="eyebrow">BOOK YOUR EVENT</span>
+      <h2 class="display-heading form-panel__title">SEND AN EVENT INQUIRY.</h2>
+      <p class="form-panel__subtitle">
+        Share your tournament dates, expected number of teams, or corporate event requirements below.
+      </p>
+
+      @if (submitted() && submittedSummary(); as summary) {
+        <div class="success-banner" role="status" aria-live="polite">
+          <div class="success-banner__icon" aria-hidden="true">
+            <svg lucideIcon="circle-check" [size]="28" [strokeWidth]="2"></svg>
+          </div>
+          <h3 class="success-banner__title">Event Inquiry Received</h3>
+          <p class="success-banner__text">
+            Thank you, <strong>{{ summary.full_name }}</strong>. Your inquiry (<strong>{{ summary.inquiry_reference }}</strong>) regarding <strong>{{ summary.subject }}</strong> has been sent to our admin team. For immediate assistance, call <strong>9600186382</strong>.
+          </p>
+          <div class="success-banner__meta">
+            <span><strong>Reference:</strong> {{ summary.inquiry_reference }}</span>
+            <span><strong>Phone:</strong> {{ summary.phone }}</span>
+            <span><strong>Email:</strong> {{ summary.email }}</span>
+          </div>
+          <button type="button" class="btn btn--ghost" (click)="resetInquiry()">
+            <span>Send Another Inquiry</span>
+            <svg lucideIcon="arrow-right" [size]="16"></svg>
+          </button>
+        </div>
+      } @else {
+        <form [formGroup]="contactForm" (ngSubmit)="onSubmit()" class="contact-form" novalidate>
+          <div class="contact-form__row">
+            <div class="field">
+              <label for="fullName" class="field__label">Full Name *</label>
+              <input
+                id="fullName"
+                type="text"
+                formControlName="fullName"
+                placeholder="e.g., Arjun Menon"
+                class="field__control"
+                [class.is-invalid]="hasError('fullName')"
+                autocomplete="name"
+              />
+              @if (hasError('fullName', 'required')) {
+                <span class="field__error">Please enter your full name.</span>
+              } @else if (hasError('fullName', 'minlength')) {
+                <span class="field__error">Name must be at least 2 characters.</span>
+              }
+            </div>
+
+            <div class="field">
+              <label for="phone" class="field__label">Phone Number *</label>
+              <input
+                id="phone"
+                type="tel"
+                formControlName="phone"
+                placeholder="9600186382"
+                class="field__control"
+                [class.is-invalid]="hasError('phone')"
+                autocomplete="tel"
+              />
+              @if (hasError('phone', 'required')) {
+                <span class="field__error">Please enter a phone number.</span>
+              } @else if (hasError('phone', 'pattern')) {
+                <span class="field__error">Enter a valid 7 to 18 digit phone number.</span>
+              }
+            </div>
+          </div>
+
+          <div class="contact-form__row">
+            <div class="field">
+              <label for="email" class="field__label">Email Address *</label>
+              <input
+                id="email"
+                type="email"
+                formControlName="email"
+                placeholder="you@example.com"
+                class="field__control"
+                [class.is-invalid]="hasError('email')"
+                autocomplete="email"
+              />
+              @if (hasError('email', 'required')) {
+                <span class="field__error">Please enter your email address.</span>
+              } @else if (hasError('email', 'email')) {
+                <span class="field__error">Enter a valid email address.</span>
+              }
+            </div>
+
+            <div class="field">
+              <label for="subject" class="field__label">Event Type / Subject *</label>
+              <select
+                id="subject"
+                formControlName="subject"
+                class="field__control field__select"
+                [class.is-invalid]="hasError('subject')"
+              >
+                @for (option of subjectOptions; track option) {
+                  <option [value]="option">{{ option }}</option>
+                }
+              </select>
+              @if (hasError('subject')) {
+                <span class="field__error">Please select a subject.</span>
+              }
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="message" class="field__label">Event Details *</label>
+            <textarea
+              id="message"
+              rows="5"
+              formControlName="message"
+              placeholder="Share preferred event dates, tournament format, expected entries, or organizer requirements..."
+              class="field__control field__textarea"
+              [class.is-invalid]="hasError('message')"
+            ></textarea>
+            @if (hasError('message', 'required')) {
+              <span class="field__error">Please enter a brief message.</span>
+            } @else if (hasError('message', 'minlength')) {
+              <span class="field__error">Message must be at least 10 characters.</span>
+            }
+          </div>
+
+          @if (submitError()) {
+            <p class="field__error field__error--banner" role="alert">{{ submitError() }}</p>
+          }
+
+          <button
+            type="submit"
+            class="btn btn--primary btn--full-mobile contact-form__submit"
+            [disabled]="submitting()"
+          >
+            <span>{{ submitting() ? 'Sending Inquiry...' : 'SEND INQUIRY' }}</span>
+            <svg lucideIcon="send" [size]="17" [strokeWidth]="2.1"></svg>
+          </button>
+        </form>
+      }
+    </div>
+
+    <!-- Google Maps Location Panel -->
+    <aside class="map-panel" appScrollReveal>
+      <div class="map-panel__frame">
+        <div class="map-panel__grid-bg" aria-hidden="true"></div>
+        <div class="map-panel__radar" aria-hidden="true">
+          <div class="map-panel__ring"></div>
+          <div class="map-panel__pin">
+            <svg lucideIcon="map-pin" [size]="28" [strokeWidth]="2"></svg>
+          </div>
+        </div>
+
+        <div class="map-panel__content">
+          <span class="eyebrow">Venue Location</span>
+          <h3 class="map-panel__title">CHENNAI ARENA MAP</h3>
+          <p class="map-panel__copy">
+            {{ data.contactDetails.mapNote }}
+          </p>
+
+          <div class="map-panel__address-box">
+            <span class="map-panel__address-label">Venue Address</span>
+            <p class="map-panel__address-val">{{ data.contactDetails.location }}</p>
+          </div>
+
+          <a
+            [href]="data.contactDetails.mapsUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn--ghost map-panel__btn"
+          >
+            <span>Open in Google Maps</span>
+            <svg lucideIcon="external-link" [size]="16"></svg>
+          </a>
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- 5. CLOSING CONTACT CTA -->
+<section class="section section--void contact-cta">
+  <div class="container contact-cta__inner" appScrollReveal>
+    <img [src]="data.brand.logoMark" alt="" class="contact-cta__mark" />
+    <h2 class="display-heading contact-cta__heading">
+      Have a tournament or event in mind? Get in touch with us.
+    </h2>
+    <p class="lead-copy contact-cta__copy">
+      Call {{ data.contactDetails.phone }} or submit your event inquiry above to lock in your dates at Unleash Syndicates.
+    </p>
+    <a href="tel:+919600186382" class="btn btn--primary btn--full-mobile">
+      <span>Call {{ data.contactDetails.phone }}</span>
+      <svg lucideIcon="phone" [size]="18" [strokeWidth]="2.2"></svg>
+    </a>
+  </div>
+</section>

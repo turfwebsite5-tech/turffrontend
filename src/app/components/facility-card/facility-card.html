@@ -1,0 +1,17 @@
+<article class="facility-card">
+  <div class="facility-card__top">
+    <div class="facility-card__icon-box" aria-hidden="true">
+      <svg [lucideIcon]="feature().icon" [size]="22" [strokeWidth]="1.75"></svg>
+    </div>
+    <span class="facility-card__index">{{ feature().index }}</span>
+  </div>
+
+  @if (feature().tag) {
+    <span class="facility-card__tag">{{ feature().tag }}</span>
+  }
+
+  <h3 class="facility-card__title">{{ feature().title }}</h3>
+  <p class="facility-card__desc">{{ feature().description }}</p>
+
+  <div class="facility-card__accent-line" aria-hidden="true"></div>
+</article>

@@ -1,0 +1,137 @@
+<!-- HERO SECTION -->
+<app-hero eyebrow="Unleash Syndicates • Badminton Venue" title="UNLEASH YOUR GAME."
+  subtitle="Built for high-stakes badminton tournaments, corporate events."
+  [backgroundImage]="heroSlot()?.url || 'images/arena-real-bg.jpg'" [mediaType]="heroSlot()?.media_type || 'image'"
+  [imageAlt]="heroSlot()?.alt || 'Unleash Syndicates indoor multi-court badminton event arena'" variant="home"
+  [primaryAction]="primaryHeroAction" [secondaryAction]="secondaryHeroAction" />
+
+<!-- ABOUT / BIO EXCERPT -->
+<section id="about-intro" class="section section--void">
+  <div class="container about-intro">
+    <div class="about-intro__content" appScrollReveal>
+      <span class="eyebrow">Who We Are</span>
+      <h2 class="display-heading">ENGINEERED FOR LASTING IMPRESSIONS.</h2>
+      <p class="lead-copy about-intro__copy">
+        {{ data.bio.homePreview }}
+      </p>
+
+      <div class="about-intro__actions">
+        <a routerLink="/about" class="btn btn--primary btn--full-mobile">
+          <span>Read More</span>
+          <svg lucideIcon="arrow-right" [size]="17" [strokeWidth]="2.2"></svg>
+        </a>
+        <a routerLink="/facilities" class="btn btn--ghost btn--full-mobile">
+          <span>View Facilities</span>
+          <svg lucideIcon="arrow-up-right" [size]="17"></svg>
+        </a>
+      </div>
+    </div>
+
+    <div class="about-intro__media" appScrollReveal>
+      <div class="about-intro__frame">
+        @if (aboutSlot()?.media_type === 'video') {
+        <video [src]="aboutSlot()!.url" class="about-intro__img" muted loop autoplay playsinline
+          preload="metadata"></video>
+        } @else {
+        <img [src]="aboutSlot()?.url || 'images/arena-real-bg.jpg'"
+          [alt]="aboutSlot()?.alt || 'Multi-court indoor badminton arena inside Unleash Syndicates'"
+          class="about-intro__img" loading="lazy" decoding="async" />
+        }
+        <div class="about-intro__frame-overlay"></div>
+        <div class="about-intro__badge">
+          <img [src]="data.brand.logoMark" alt="" class="about-intro__badge-mark" />
+          <div>
+            <span class="about-intro__badge-title">Unleash Syndicates Arena</span>
+            <span class="about-intro__badge-sub">Tournaments &bull; Corporate Events &bull; Chennai</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY CHOOSE US -->
+<section class="section section--arena why-us">
+  <div class="container why-us__grid">
+    <div class="why-us__visual" appScrollReveal>
+      <div class="why-us__img-wrap">
+        @if (whySlot()?.media_type === 'video') {
+        <video [src]="whySlot()!.url" class="why-us__img" muted loop autoplay playsinline preload="metadata"></video>
+        } @else {
+        <img [src]="whySlot()?.url || 'images/badminton-court-line.jpg'"
+          [alt]="whySlot()?.alt || 'Neon green nylon shuttlecock resting on crisp white lines of a green badminton court'"
+          class="why-us__img" loading="lazy" decoding="async" />
+        }
+        <div class="why-us__vignette"></div>
+      </div>
+      <div class="why-us__brand-plate">
+        <img [src]="data.brand.logoFull" alt="Unleash Syndicates Logo" class="why-us__logo" />
+      </div>
+    </div>
+
+    <div class="why-us__content" appScrollReveal>
+      <span class="eyebrow">Why Host Here</span>
+      <h2 class="display-heading">YOUR EVENT. YOUR GAME. YOUR ARENA.</h2>
+      <p class="lead-copy why-us__intro">
+        Not a casual slot-booking floor — Unleash Syndicates is structured around tournament flow, spectator energy, and
+        seamless event execution.
+      </p>
+
+      <ul class="why-us__list">
+        @for (point of data.whyChooseUsPoints; track point.title) {
+        <li class="why-us__item">
+          <div class="why-us__item-icon" aria-hidden="true">
+            <svg [lucideIcon]="point.icon" [size]="19" [strokeWidth]="1.9"></svg>
+          </div>
+          <div>
+            <h3 class="why-us__item-title">{{ point.title }}</h3>
+            <p class="why-us__item-detail">{{ point.detail }}</p>
+          </div>
+        </li>
+        }
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY SECTION -->
+<section id="gallery" class="section section--void">
+  <div class="container">
+    <header class="section-header" appScrollReveal>
+      <div>
+        <span class="eyebrow">Events &amp; Productions</span>
+        <h2 class="display-heading">EVENTS IN ACTION.</h2>
+      </div>
+      <p class="lead-copy section-header__aside">
+        Explore scenes from corporate championships, tournament fixtures, arena staging, and high-energy event days.
+      </p>
+    </header>
+
+    <app-gallery [items]="galleryCards()" />
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="section final-cta">
+  <div class="final-cta__bg" aria-hidden="true">
+    @if (ctaSlot()?.media_type === 'video') {
+    <video [src]="ctaSlot()!.url" class="final-cta__bg-img" muted loop autoplay playsinline preload="metadata"></video>
+    } @else {
+    <img [src]="ctaSlot()?.url || 'images/badminton-arena.jpg'" alt="" class="final-cta__bg-img" loading="lazy"
+      decoding="async" />
+    }
+    <div class="final-cta__overlay"></div>
+  </div>
+
+  <div class="container final-cta__inner" appScrollReveal>
+    <span class="eyebrow">Host With Us</span>
+    <h2 class="display-heading final-cta__heading">READY TO HOST YOUR EVENT?</h2>
+    <p class="lead-copy final-cta__copy">
+      Bring your Kit. Make every Event count.
+    </p>
+    <a routerLink="/book-event" class="btn btn--primary btn--full-mobile">
+      <span>BOOK YOUR EVENT</span>
+      <svg lucideIcon="arrow-right" [size]="18" [strokeWidth]="2.2"></svg>
+    </a>
+  </div>
+</section>

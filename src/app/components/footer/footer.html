@@ -1,0 +1,102 @@
+<footer class="footer">
+  <div class="footer__top-line"></div>
+
+  <div class="container footer__grid">
+    <!-- Brand Column -->
+    <div class="footer__brand-col">
+      <a routerLink="/" class="footer__logo-link" aria-label="Unleash Syndicates Home">
+        <img [src]="data.brand.logoFull" alt="Unleash Syndicates Logo" class="footer__logo" width="210" height="118" />
+      </a>
+      <p class="footer__description">
+        {{ data.brand.shortDescription }}
+      </p>
+      <div class="footer__socials" aria-label="Social Media">
+        <a routerLink="/contact" class="footer__social-btn" aria-label="Instagram" title="Instagram">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+          </svg>
+        </a>
+        <a routerLink="/contact" class="footer__social-btn" aria-label="X / Twitter" title="X / Twitter">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 4l11.733 16h4.267l-11.733 -16z"></path>
+            <path d="M4 20l6.768 -6.768m2.46 -2.46l6.772 -6.772"></path>
+          </svg>
+        </a>
+        <a routerLink="/contact" class="footer__social-btn" aria-label="YouTube" title="YouTube">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path
+              d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z">
+            </path>
+            <polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"></polygon>
+          </svg>
+        </a>
+        <a routerLink="/contact" class="footer__social-btn" aria-label="Facebook" title="Facebook">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path>
+          </svg>
+        </a>
+      </div>
+    </div>
+
+    <!-- Navigation Column -->
+    <div class="footer__col">
+      <h3 class="footer__heading">Navigation</h3>
+      <ul class="footer__list">
+        <li><a routerLink="/" class="footer__link">Home</a></li>
+        <li><a routerLink="/facilities" class="footer__link">Facilities</a></li>
+        <li><a routerLink="/about" class="footer__link">About Us</a></li>
+        <li><a routerLink="/contact" class="footer__link">Contact Us</a></li>
+        <li>
+          <a routerLink="/book-event" class="footer__link footer__link--accent">
+            BOOK YOUR EVENT
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Event Focus Column -->
+    <div class="footer__col">
+      <h3 class="footer__heading">Events &amp; Arena</h3>
+      <ul class="footer__list footer__specs">
+        <li><span>Focus:</span> Tournaments &amp; Events</li>
+        <li><span>Sport:</span> Badminton</li>
+        <li><span>Formats:</span> League &amp; Knockouts</li>
+        <li><span>City:</span> Chennai</li>
+      </ul>
+    </div>
+
+    <!-- Contact Details Column -->
+    <div class="footer__col">
+      <h3 class="footer__heading">Contact</h3>
+      <ul class="footer__contact-list">
+        <li>
+          <svg lucideIcon="phone" [size]="16" class="footer__icon"></svg>
+          <a href="tel:+919600186382" class="footer__link">{{ data.contactDetails.phone }}</a>
+        </li>
+        <li>
+          <svg lucideIcon="mail" [size]="16" class="footer__icon"></svg>
+          <a [href]="data.contactDetails.emailHref" class="footer__link">{{ data.contactDetails.email }}</a>
+        </li>
+        <li>
+          <svg lucideIcon="map-pin" [size]="16" class="footer__icon"></svg>
+          <span>{{ data.contactDetails.location }}</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="container footer__bottom">
+    <p class="footer__copyright">
+      &copy; {{ data.brand.copyrightYear }} {{ data.brand.name }}. All rights reserved.
+    </p>
+    <p class="footer__note">
+      Badminton Tournament &amp; Event Venue &bull; Chennai
+    </p>
+  </div>
+</footer>

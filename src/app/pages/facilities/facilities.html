@@ -1,0 +1,104 @@
+<app-hero
+  eyebrow="Unleash Syndicates • Services & Venue Infrastructure"
+  title="FACILITIES &amp; SERVICES."
+  subtitle="From six indoor courts and 25-car parking to full tournament execution — everything required to host an effortless, high-impact event."
+  backgroundImage="images/arena-real-bg.jpg"
+  imageAlt="Unleash Syndicates indoor 6-court badminton arena"
+  variant="subpage"
+/>
+
+<!-- 1. VENUE & COURT FACILITIES -->
+<section class="section section--void">
+  <div class="container">
+    <header class="section-header" appScrollReveal>
+      <div>
+        <span class="eyebrow">Court &bull; Venue &bull; Facilities</span>
+        <h2 class="display-heading">BUILT FOR TOURNAMENT SCALE.</h2>
+      </div>
+      <p class="lead-copy section-header__aside">
+        Dedicated indoor infrastructure designed around player comfort, balanced indoor airflow, and smooth arrival for corporate squads.
+      </p>
+    </header>
+
+    <div class="venue-facilities-grid">
+      @for (item of data.venueFacilities; track item.index) {
+        <article
+          class="vfac-card"
+          [class.vfac-card--highlight]="item.highlight"
+          appScrollReveal
+        >
+          <div class="vfac-card__top">
+            <div class="vfac-card__icon" aria-hidden="true">
+              <svg [lucideIcon]="item.icon" [size]="22" [strokeWidth]="1.9"></svg>
+            </div>
+            <div class="vfac-card__badges">
+              @if (item.badge) {
+                <span class="vfac-card__badge">{{ item.badge }}</span>
+              }
+              <span class="vfac-card__index">{{ item.index }}</span>
+            </div>
+          </div>
+
+          <span class="vfac-card__metric">{{ item.metric }}</span>
+          <h3 class="vfac-card__title">{{ item.title }}</h3>
+          <p class="vfac-card__desc">{{ item.description }}</p>
+        </article>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- 2. SERVICES PROVIDED — TOURNAMENT EXECUTION -->
+<section class="section section--arena">
+  <div class="container">
+    <header class="section-header" appScrollReveal>
+      <div>
+        <span class="eyebrow">Services Provided</span>
+        <h2 class="display-heading">END-TO-END TOURNAMENT EXECUTION.</h2>
+      </div>
+      <p class="lead-copy section-header__aside">
+        Our team handles every on-ground layer — from match fixtures and certified referees to catering, branding, and audio staging.
+      </p>
+    </header>
+
+    <div class="services-pipeline">
+      @for (svc of data.tournamentServices; track svc.step) {
+        <article class="svc-card" appScrollReveal>
+          <div class="svc-card__step">{{ svc.step }}</div>
+          <div class="svc-card__body">
+            <div class="svc-card__head">
+              <div class="svc-card__icon" aria-hidden="true">
+                <svg [lucideIcon]="svc.icon" [size]="20" [strokeWidth]="1.9"></svg>
+              </div>
+              <h3 class="svc-card__title">{{ svc.title }}</h3>
+            </div>
+            <p class="svc-card__desc">{{ svc.description }}</p>
+          </div>
+        </article>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- 3. BOOK YOUR NEXT TOURNAMENT WITH US -->
+<section class="section section--void facilities-cta">
+  <div class="container facilities-cta__inner" appScrollReveal>
+    <span class="eyebrow">Calendar &amp; Availability</span>
+    <h2 class="display-heading facilities-cta__heading">
+      BOOK YOUR NEXT TOURNAMENT WITH US.
+    </h2>
+    <p class="lead-copy facilities-cta__copy">
+      Check live available event dates, pick your duration package, configure add-ons, and reserve Unleash Syndicates for your company or organization.
+    </p>
+    <div class="facilities-cta__actions">
+      <a routerLink="/book-event" class="btn btn--primary btn--full-mobile">
+        <span>BOOK YOUR EVENT</span>
+        <svg lucideIcon="calendar" [size]="18" [strokeWidth]="2.2"></svg>
+      </a>
+      <a routerLink="/contact" class="btn btn--ghost btn--full-mobile">
+        <span>Contact Our Team</span>
+        <svg lucideIcon="arrow-right" [size]="18"></svg>
+      </a>
+    </div>
+  </div>
+</section>

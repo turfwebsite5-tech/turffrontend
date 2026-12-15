@@ -1,0 +1,825 @@
+<app-hero
+  eyebrow="Unleash Syndicates • /admin Control"
+  title="ARENA ADMIN CONSOLE."
+  subtitle="Manage event availability, corporate bookings, pricing, Cloudflare R2 media uploads, homepage placements, and gallery albums."
+  backgroundImage="images/arena-real-bg.jpg"
+  imageAlt="Unleash Syndicates indoor arena"
+  variant="subpage"
+/>
+
+<section class="section section--void">
+  <div class="container admin-stack">
+    @if (authChecking()) {
+      <div class="admin-auth-card">
+        <span class="eyebrow">Admin Security</span>
+        <h2 class="admin-card__title">VERIFYING SESSION...</h2>
+      </div>
+    } @else if (!isAuthenticated()) {
+      <form class="admin-auth-card" (ngSubmit)="submitLogin()">
+        <span class="eyebrow">Restricted Access &bull; Unleash Syndicates</span>
+        <h2 class="admin-card__title">ADMIN PASSWORD REQUIRED</h2>
+        <p class="admin-auth-copy">
+          Enter the administrator password to access bookings, payment verification, schedule controls, and Cloudflare R2 media management.
+        </p>
+
+        <div class="field">
+          <label for="adminPwdInput" class="field__label">Administrator Password</label>
+          <div class="pwd-input-wrap">
+            <input
+              id="adminPwdInput"
+              [type]="showPassword() ? 'text' : 'password'"
+              name="adminPassword"
+              autocomplete="current-password"
+              [ngModel]="loginPassword()"
+              (ngModelChange)="loginPassword.set($event)"
+              placeholder="Enter admin password"
+              class="field__control"
+              [disabled]="loginSubmitting()"
+            />
+            <button
+              type="button"
+              class="mini-btn pwd-toggle-btn"
+              (click)="showPassword.set(!showPassword())"
+            >
+              {{ showPassword() ? 'Hide' : 'Show' }}
+            </button>
+          </div>
+        </div>
+
+        @if (loginError()) {
+          <div class="admin-banner admin-banner--error">{{ loginError() }}</div>
+        }
+
+        <button
+          type="submit"
+          class="btn btn--primary"
+          [disabled]="loginSubmitting()"
+        >
+          {{ loginSubmitting() ? 'Verifying...' : 'Unlock Admin Console' }}
+        </button>
+      </form>
+    } @else {
+      <div class="admin-topbar">
+        <div class="admin-tabs" role="tablist" aria-label="Admin sections">
+          <button
+            type="button"
+            role="tab"
+            [attr.aria-selected]="activeTab() === 'calendar'"
+            class="admin-tab"
+            [class.is-active]="activeTab() === 'calendar'"
+            (click)="activeTab.set('calendar')"
+          >
+            Dates, Bookings &amp; Inquiries
+          </button>
+          <button
+            type="button"
+            role="tab"
+            [attr.aria-selected]="activeTab() === 'media'"
+            class="admin-tab"
+            [class.is-active]="activeTab() === 'media'"
+            (click)="activeTab.set('media')"
+          >
+            R2 Media, Homepage Slots &amp; Gallery
+          </button>
+        </div>
+
+        <button type="button" class="mini-btn mini-btn--danger" (click)="logout()">
+          Sign Out
+        </button>
+      </div>
+
+    @if (errorMessage()) {
+      <div class="admin-banner admin-banner--error">{{ errorMessage() }}</div>
+    }
+    @if (statusMessage()) {
+      <div class="admin-banner admin-banner--ok">{{ statusMessage() }}</div>
+    }
+
+    @if (activeTab() === 'calendar') {
+      <!-- 1. CALENDAR AVAILABILITY MANAGER -->
+      <div class="admin-grid">
+        <div class="admin-card">
+          <div class="admin-card__head">
+            <div>
+              <span class="eyebrow">/admin/dates</span>
+              <h2 class="admin-card__title">DATE AVAILABILITY CALENDAR</h2>
+            </div>
+            <div class="admin-legend">
+              <span class="dot dot--green">Available</span>
+              <span class="dot dot--red">Blocked / Booked</span>
+            </div>
+          </div>
+
+          <div class="calendar-toolbar">
+            <button type="button" class="cal-nav" (click)="shiftMonth(-1)">&lsaquo;</button>
+            <span class="cal-title">{{ monthLabel() }}</span>
+            <button type="button" class="cal-nav" (click)="shiftMonth(1)">&rsaquo;</button>
+          </div>
+
+          <div class="cal-weekdays">
+            @for (day of weekdays; track day) {
+              <span>{{ day }}</span>
+            }
+          </div>
+
+          <div class="cal-grid">
+            @for (cell of cells(); track $index) {
+              @if (!cell.item) {
+                <div></div>
+              } @else {
+                <button
+                  type="button"
+                  class="cal-day"
+                  [class.cal-day--green]="cell.item.color === 'green'"
+                  [class.cal-day--red]="cell.item.color === 'red'"
+                  [class.is-selected]="selectedDay()?.date === cell.item.date"
+                  (click)="inspectDay(cell.item)"
+                >
+                  <span>{{ cell.dayNumber }}</span>
+                  @if ((cell.item.booked_count ?? 0) > 0 && cell.item.color === 'green') {
+                    <small>{{ cell.item.booked_count }} Open</small>
+                  } @else if (cell.item.status === 'booked') {
+                    <small>Full ({{ cell.item.booked_count || 1 }})</small>
+                  } @else if (cell.item.status === 'blocked') {
+                    <small>Blocked</small>
+                  }
+                </button>
+              }
+            }
+          </div>
+        </div>
+
+        <aside class="admin-card">
+          <span class="eyebrow">100% Date &amp; Hourly Control</span>
+          <h2 class="admin-card__title">SELECTED DATE SCHEDULE</h2>
+
+          @if (selectedDay(); as day) {
+            <div class="day-inspector">
+              <div class="day-inspector__date">{{ day.date }}</div>
+              <div class="day-inspector__status" [class.is-red]="day.color === 'red'">
+                Status: {{ day.status | uppercase }} ({{ day.color | uppercase }})
+                @if (day.reason) {
+                  <span> &bull; {{ day.reason }}</span>
+                }
+              </div>
+
+              @if (selectedDateDetail(); as detail) {
+                @if (detail.bookings.length > 0) {
+                  <div class="day-bookings-box">
+                    <span class="field__label">Events Booked On This Date ({{ detail.bookings.length }})</span>
+                    @for (bk of detail.bookings; track bk.id) {
+                      <div class="day-booking-pill">
+                        <strong>{{ bk.company_name }}</strong>
+                        <span>{{ bk.time_slot_label }} ({{ bk.duration_hours }} hrs &bull; {{ bk.status }})</span>
+                      </div>
+                    }
+                  </div>
+                }
+
+                <div class="custom-hours-row">
+                  <div class="field">
+                    <label class="field__label">Date Open Hour</label>
+                    <select
+                      class="field__control"
+                      [ngModel]="customOpenHour()"
+                      (ngModelChange)="customOpenHour.set($event === null || $event === '' ? null : +$event)"
+                    >
+                      <option [ngValue]="null">Global ({{ formatHour(schedule()?.open_hour ?? 6) }})</option>
+                      @for (hc of hourChoices.slice(0, 23); track hc.value) {
+                        <option [ngValue]="hc.value">{{ hc.label }}</option>
+                      }
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label class="field__label">Date Close Hour</label>
+                    <select
+                      class="field__control"
+                      [ngModel]="customCloseHour()"
+                      (ngModelChange)="customCloseHour.set($event === null || $event === '' ? null : +$event)"
+                    >
+                      <option [ngValue]="null">Global ({{ formatHour(schedule()?.close_hour ?? 23) }})</option>
+                      @for (hc of hourChoices.slice(1); track hc.value) {
+                        <option [ngValue]="hc.value">{{ hc.label }}</option>
+                      }
+                    </select>
+                  </div>
+                </div>
+
+                <div class="hourly-blocks-box">
+                  <span class="field__label">
+                    Click Hours to Block / Unblock ({{ formatHour(detail.open_hour) }} &ndash; {{ formatHour(detail.close_hour) }})
+                  </span>
+                  <div class="hour-chips-grid">
+                    @for (slot of detail.hours; track slot.hour) {
+                      <button
+                        type="button"
+                        class="hour-chip"
+                        [class.is-booked]="slot.state === 'booked'"
+                        [class.is-buffer]="slot.state === 'buffer'"
+                        [class.is-blocked]="slot.state !== 'booked' && slot.state !== 'buffer' && isHourDraftBlocked(slot.hour)"
+                        [disabled]="slot.state === 'booked' || slot.state === 'buffer'"
+                        [title]="slot.detail"
+                        (click)="toggleHourBlock(slot)"
+                      >
+                        <strong>{{ formatHour(slot.hour) }}</strong>
+                        <small>
+                          {{
+                            slot.state === 'booked'
+                              ? 'Booked'
+                              : slot.state === 'buffer'
+                                ? 'Buffer'
+                                : isHourDraftBlocked(slot.hour)
+                                  ? 'Blocked'
+                                  : 'Open'
+                          }}
+                        </small>
+                      </button>
+                    }
+                  </div>
+                  <button type="button" class="btn btn--primary mini-cta" (click)="saveDateHours()">
+                    Save Hourly Overrides
+                  </button>
+                </div>
+              }
+
+              <div class="field" style="margin-top: 0.4rem;">
+                <label for="blockReason" class="field__label">Full-Day Block Reason (optional)</label>
+                <input
+                  id="blockReason"
+                  type="text"
+                  [ngModel]="blockReason()"
+                  (ngModelChange)="blockReason.set($event)"
+                  placeholder="e.g., Arena maintenance or private hold"
+                  class="field__control"
+                />
+              </div>
+
+              <div class="day-inspector__btns">
+                <button
+                  type="button"
+                  class="btn btn--primary"
+                  (click)="toggleDateAvailability(day, true)"
+                >
+                  Mark Full Date Green (Available)
+                </button>
+                <button
+                  type="button"
+                  class="btn btn--danger"
+                  (click)="toggleDateAvailability(day, false)"
+                >
+                  Mark Full Date Red (Unavailable)
+                </button>
+              </div>
+            </div>
+          } @else {
+            <p class="admin-empty">
+              Click any date on the calendar to manage whole-day status, custom open/close hours, or block individual hours.
+            </p>
+          }
+        </aside>
+      </div>
+
+      <!-- 2. BOOKINGS LIST -->
+      <div class="admin-card">
+        <div class="admin-card__head">
+          <div>
+            <span class="eyebrow">/admin/bookings</span>
+            <h2 class="admin-card__title">EVENT BOOKINGS ({{ bookings().length }})</h2>
+          </div>
+          <button type="button" class="btn btn--ghost" (click)="refreshAll()">Refresh</button>
+        </div>
+
+        @if (bookings().length === 0) {
+          <p class="admin-empty">No event bookings submitted yet.</p>
+        } @else {
+          <div class="bookings-table-wrap">
+            <table class="bookings-table">
+              <thead>
+                <tr>
+                  <th>Reference</th>
+                  <th>Event Date</th>
+                  <th>Company &amp; Organizer</th>
+                  <th>Package</th>
+                  <th>Total (Incl. GST)</th>
+                  <th>UPI Payment &amp; UTR</th>
+                  <th>Booking Status</th>
+                  <th>Admin Verification</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (b of bookings(); track b.id) {
+                  <tr>
+                    <td><strong>{{ b.booking_reference }}</strong></td>
+                    <td>
+                      <div>{{ b.event_date }}</div>
+                      @if (b.time_slot_label) {
+                        <small>{{ b.time_slot_label }}</small>
+                      }
+                    </td>
+                    <td>
+                      <div>{{ b.company_name }}</div>
+                      <small>{{ b.organizer_name }} &bull; {{ b.phone }}</small>
+                    </td>
+                    <td>{{ b.duration_hours }} hrs</td>
+                    <td><strong>{{ formatInr(b.pricing.grand_total) }}</strong></td>
+                    <td>
+                      <div class="pay-cell">
+                        <span class="status-pill" [class]="'status-pill--' + b.payment_status">
+                          {{ b.payment_status.replace('_', ' ') }}
+                        </span>
+                        @if (b.utr_number) {
+                          <small>UTR: <strong>{{ b.utr_number }}</strong></small>
+                        }
+                        @if (b.payment_proof_url) {
+                          <button type="button" class="mini-btn" (click)="proofModalUrl.set(b.payment_proof_url)">
+                            View Screenshot
+                          </button>
+                        }
+                      </div>
+                    </td>
+                    <td>
+                      <span class="status-pill" [class]="'status-pill--' + b.status">
+                        {{ b.status }}
+                      </span>
+                    </td>
+                    <td class="table-actions">
+                      <div class="action-col">
+                        @if (b.payment_status !== 'verified' && b.status !== 'cancelled') {
+                          <button type="button" class="mini-btn mini-btn--accept" (click)="verifyBookingPayment(b, 'accept')">
+                            Verify &amp; Accept Payment
+                          </button>
+                        }
+                        @if (b.status !== 'cancelled') {
+                          <button type="button" class="mini-btn mini-btn--danger" (click)="verifyBookingPayment(b, 'reject')">
+                            Reject &amp; Free Date
+                          </button>
+                        } @else {
+                          <button type="button" class="mini-btn" (click)="verifyBookingPayment(b, 'accept')">
+                            Re-Accept
+                          </button>
+                        }
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+
+      <!-- 2B. CONTACT US / EVENT INQUIRIES INBOX -->
+      <div class="admin-card">
+        <div class="admin-card__head">
+          <div>
+            <span class="eyebrow">/admin/inquiries</span>
+            <h2 class="admin-card__title">EVENT INQUIRIES ({{ inquiries().length }})</h2>
+          </div>
+          <button type="button" class="btn btn--ghost" (click)="loadInquiries()">Refresh</button>
+        </div>
+
+        @if (inquiries().length === 0) {
+          <p class="admin-empty">No Contact Us inquiries submitted yet.</p>
+        } @else {
+          <div class="bookings-table-wrap">
+            <table class="bookings-table">
+              <thead>
+                <tr>
+                  <th>Reference</th>
+                  <th>Sender</th>
+                  <th>Subject &amp; Message</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (inq of inquiries(); track inq.id) {
+                  <tr>
+                    <td>
+                      <strong>{{ inq.inquiry_reference }}</strong>
+                      <small style="display: block;">{{ inq.created_at | date: 'mediumDate' }}</small>
+                    </td>
+                    <td>
+                      <div>{{ inq.full_name }}</div>
+                      <small style="display: block;"><a [href]="'tel:' + inq.phone">{{ inq.phone }}</a></small>
+                      <small><a [href]="'mailto:' + inq.email">{{ inq.email }}</a></small>
+                    </td>
+                    <td class="inquiry-msg-cell">
+                      <strong>{{ inq.subject }}</strong>
+                      <p class="inquiry-msg-body">{{ inq.message }}</p>
+                    </td>
+                    <td>
+                      <span class="status-pill" [class]="'status-pill--' + inq.status">
+                        {{ inq.status }}
+                      </span>
+                    </td>
+                    <td class="table-actions">
+                      <div class="action-col">
+                        @if (inq.status === 'new') {
+                          <button type="button" class="mini-btn" (click)="updateInquiryStatus(inq, 'contacted')">
+                            Mark Contacted
+                          </button>
+                        }
+                        @if (inq.status !== 'resolved') {
+                          <button type="button" class="mini-btn mini-btn--accept" (click)="updateInquiryStatus(inq, 'resolved')">
+                            Mark Resolved
+                          </button>
+                        }
+                        <button type="button" class="mini-btn mini-btn--danger" (click)="deleteInquiry(inq)">
+                          Delete
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+
+      <!-- 3. OPERATING SCHEDULE & BUFFER CONTROLS -->
+      @if (schedule(); as sched) {
+        <div class="admin-card">
+          <div class="admin-card__head">
+            <div>
+              <span class="eyebrow">/admin/schedule</span>
+              <h2 class="admin-card__title">DAILY OPERATING HOURS &amp; TURNAROUND BUFFER</h2>
+            </div>
+            <button type="button" class="btn btn--primary" (click)="saveSchedule()">Save Schedule</button>
+          </div>
+
+          <div class="pricing-edit-grid">
+            <div class="pricing-edit-box">
+              <label for="openHourSel">Arena Opens At</label>
+              <select
+                id="openHourSel"
+                [ngModel]="sched.open_hour"
+                (ngModelChange)="sched.open_hour = +$event"
+                class="field__control"
+              >
+                @for (hc of hourChoices.slice(0, 23); track hc.value) {
+                  <option [ngValue]="hc.value">{{ hc.label }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="pricing-edit-box">
+              <label for="closeHourSel">Arena Closes At</label>
+              <select
+                id="closeHourSel"
+                [ngModel]="sched.close_hour"
+                (ngModelChange)="sched.close_hour = +$event"
+                class="field__control"
+              >
+                @for (hc of hourChoices.slice(1); track hc.value) {
+                  <option [ngValue]="hc.value">{{ hc.label }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="pricing-edit-box">
+              <label for="bufferSel">Gap Between Events</label>
+              <select
+                id="bufferSel"
+                [ngModel]="sched.buffer_hours"
+                (ngModelChange)="sched.buffer_hours = +$event"
+                class="field__control"
+              >
+                <option [ngValue]="0">0 Hours (Back-to-back)</option>
+                <option [ngValue]="1">1 Hour Turnaround</option>
+                <option [ngValue]="2">2 Hours Turnaround</option>
+                <option [ngValue]="3">3 Hours Turnaround</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- 4. AUTHORITATIVE PRICING EDITOR -->
+      @if (pricing(); as catalog) {
+        <div class="admin-card">
+          <div class="admin-card__head">
+            <div>
+              <span class="eyebrow">/admin/pricing</span>
+              <h2 class="admin-card__title">BASE PACKAGE PRICING (INR)</h2>
+            </div>
+            <button type="button" class="btn btn--primary" (click)="savePricing()">Save Pricing</button>
+          </div>
+
+          <div class="pricing-edit-grid">
+            @for (tier of catalog.durations; track tier.hours) {
+              <div class="pricing-edit-box">
+                <label [for]="'tier-' + tier.hours">{{ tier.label }}</label>
+                <input
+                  [id]="'tier-' + tier.hours"
+                  type="number"
+                  [(ngModel)]="tier.base_price"
+                  class="field__control"
+                />
+              </div>
+            }
+          </div>
+        </div>
+      }
+    } @else {
+      <!-- TAB 2: R2 MEDIA UPLOAD, PLACEMENT SLOTS & GALLERY ALBUMS -->
+      <div class="admin-card">
+        <div class="admin-card__head">
+          <div>
+            <span class="eyebrow">Cloudflare R2 Uploader</span>
+            <h2 class="admin-card__title">UPLOAD &amp; COMPRESS MEDIA</h2>
+          </div>
+          <span class="storage-pill" [class.is-r2]="storageMode() === 'cloudflare_r2'">
+            {{ storageMode() === 'cloudflare_r2' ? 'Cloudflare R2 Active (imagesturf)' : 'Local Fallback (Add R2_SECRET_ACCESS_KEY in .env)' }}
+          </span>
+        </div>
+
+        <div
+          class="upload-dropzone"
+          [class.is-dragging]="isDragging()"
+          (dragover)="onDragOver($event)"
+          (dragleave)="onDragLeave($event)"
+          (drop)="onFilesDropped($event)"
+          (click)="fileInput.click()"
+        >
+          <input
+            #fileInput
+            type="file"
+            multiple
+            accept=".jpg,.jpeg,.png,.heic,.heif,.svg,.webp,.mp4,.webm,.mov,.m4v"
+            (change)="onFilesSelected($event)"
+            [disabled]="uploading()"
+            (click)="$event.stopPropagation()"
+          />
+          <strong>
+            {{ uploading() ? 'Compressing & Uploading to Cloudflare R2...' : 'Click or Drag & Drop 10–15+ Images or Videos' }}
+          </strong>
+          <span>
+            Supports JPEG, JPG, PNG, HEIC, SVG &amp; MP4 / WEBM / MOV &bull; Automatically compressed without broken quality
+          </span>
+          <button
+            type="button"
+            class="btn btn--primary mini-cta"
+            [disabled]="uploading()"
+            (click)="$event.stopPropagation(); fileInput.click()"
+          >
+            {{ uploading() ? 'Uploading...' : 'Browse Files' }}
+          </button>
+        </div>
+
+        @if (mediaAssets().length > 0) {
+          <div class="media-library-grid">
+            @for (asset of mediaAssets(); track asset.id) {
+              <div class="media-item-card">
+                <div class="media-item-card__preview">
+                  @if (asset.media_type === 'video') {
+                    <video [src]="asset.url" muted playsinline controls preload="metadata"></video>
+                  } @else {
+                    <img [src]="asset.url" [alt]="asset.alt" loading="lazy" decoding="async" />
+                  }
+                  <span class="media-item-card__type">{{ asset.media_type }}</span>
+                </div>
+                <div class="media-item-card__meta">
+                  <strong [title]="asset.filename">{{ asset.filename }}</strong>
+                  <span>
+                    {{ formatBytes(asset.original_size) }} &rarr; {{ formatBytes(asset.compressed_size) }}
+                  </span>
+                  <button type="button" class="mini-btn mini-btn--danger" (click)="deleteAsset(asset)">
+                    Delete
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+        } @else {
+          <p class="admin-empty" style="margin-top: 1.25rem;">
+            Upload images or videos above to assign them to Home page placements or multi-image Gallery albums.
+          </p>
+        }
+      </div>
+
+      <!-- HOMEPAGE PLACEMENT SLOTS -->
+      <div class="admin-card">
+        <div class="admin-card__head">
+          <div>
+            <span class="eyebrow">Exact Page Placements</span>
+            <h2 class="admin-card__title">HOMEPAGE IMAGE &amp; VIDEO SLOTS</h2>
+          </div>
+        </div>
+
+        <div class="slots-grid">
+          @for (slot of siteSlots(); track slot.slot_key) {
+            <article class="slot-card">
+              <div class="slot-card__thumb">
+                @if (slot.media_type === 'video') {
+                  <video [src]="slot.url" muted loop autoplay playsinline></video>
+                } @else {
+                  <img [src]="slot.url" [alt]="slot.alt" />
+                }
+              </div>
+              <div class="slot-card__body">
+                <h3>{{ slot.label }}</h3>
+                <p>{{ slot.description }}</p>
+
+                <div class="slot-card__controls">
+                  <select
+                    class="field__control"
+                    [ngModel]="slotSelections()[slot.slot_key] || ''"
+                    (ngModelChange)="setSlotAssetSelection(slot.slot_key, $event)"
+                  >
+                    <option value="">-- Choose Uploaded Media --</option>
+                    @for (asset of mediaAssets(); track asset.id) {
+                      <option [value]="asset.id">{{ asset.filename }} ({{ asset.media_type }})</option>
+                    }
+                  </select>
+                  <div class="slot-card__btns">
+                    <button type="button" class="btn btn--primary mini-cta" (click)="assignAssetToSlot(slot.slot_key)">
+                      Assign Here
+                    </button>
+                    <button type="button" class="mini-btn" (click)="resetSlot(slot.slot_key)">
+                      Reset Default
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      </div>
+
+      <!-- GALLERY CARDS & MULTI-IMAGE CAROUSEL MANAGER -->
+      <div class="admin-card">
+        <div class="admin-card__head">
+          <div>
+            <span class="eyebrow">Events In Action</span>
+            <h2 class="admin-card__title">GALLERY CARDS &amp; ALBUM SLIDES ({{ galleryCards().length }})</h2>
+          </div>
+        </div>
+
+        <!-- Create New Gallery Card -->
+        <div class="create-card-box">
+          <h3>Add New Gallery Card</h3>
+          <div class="create-card-grid">
+            <input
+              type="text"
+              class="field__control"
+              placeholder="Card Title (e.g., Corporate Finals Day)"
+              [ngModel]="newCardTitle()"
+              (ngModelChange)="newCardTitle.set($event)"
+            />
+            <select
+              class="field__control"
+              [ngModel]="newCardCategory()"
+              (ngModelChange)="newCardCategory.set($event)"
+            >
+              @for (cat of galleryCategories; track cat) {
+                <option [value]="cat">{{ cat }}</option>
+              }
+            </select>
+            <select
+              class="field__control"
+              [ngModel]="newCardAssetId()"
+              (ngModelChange)="newCardAssetId.set($event)"
+            >
+              <option value="">-- Select Cover Media --</option>
+              @for (asset of mediaAssets(); track asset.id) {
+                <option [value]="asset.id">{{ asset.filename }}</option>
+              }
+            </select>
+            <input
+              type="text"
+              class="field__control"
+              placeholder="Short caption..."
+              [ngModel]="newCardCaption()"
+              (ngModelChange)="newCardCaption.set($event)"
+            />
+            <label class="checkbox-inline">
+              <input
+                type="checkbox"
+                [ngModel]="newCardFeatured()"
+                (ngModelChange)="newCardFeatured.set($event)"
+              />
+              <span>Wide Featured Card</span>
+            </label>
+            <button type="button" class="btn btn--primary mini-cta" (click)="createGalleryCard()">
+              Add Gallery Card
+            </button>
+          </div>
+        </div>
+
+        <!-- Existing Cards -->
+        <div class="gallery-admin-list">
+          @for (card of galleryCards(); track card.id) {
+            <div class="gallery-admin-row">
+              <div class="gallery-admin-row__thumb">
+                @if (card.cover_media_type === 'video') {
+                  <video [src]="card.cover_url" muted></video>
+                } @else {
+                  <img [src]="card.cover_url" [alt]="card.title" />
+                }
+              </div>
+              <div class="gallery-admin-row__info">
+                <strong>{{ card.title }}</strong>
+                <span>{{ card.category }} &bull; {{ card.slides.length }} slide(s) in lightbox</span>
+                <p>{{ card.caption }}</p>
+              </div>
+              <div class="gallery-admin-row__actions">
+                <button type="button" class="mini-btn" (click)="startEditCard(card)">
+                  Manage Slides &amp; Cover
+                </button>
+                <button type="button" class="mini-btn mini-btn--danger" (click)="deleteGalleryCard(card)">
+                  Delete
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+
+        <!-- Slide / Album Editor Drawer -->
+        @if (editingCard(); as edit) {
+          <div class="album-editor">
+            <div class="album-editor__head">
+              <h3>Editing "{{ edit.title }}"</h3>
+              <button type="button" class="mini-btn" (click)="cancelEditCard()">Close</button>
+            </div>
+
+            <div class="create-card-grid" style="margin-bottom: 1.25rem;">
+              <input type="text" class="field__control" [(ngModel)]="edit.title" placeholder="Title" />
+              <select class="field__control" [(ngModel)]="edit.category">
+                @for (cat of galleryCategories; track cat) {
+                  <option [value]="cat">{{ cat }}</option>
+                }
+              </select>
+              <input type="text" class="field__control" [(ngModel)]="edit.caption" placeholder="Caption" />
+              <label class="checkbox-inline">
+                <input type="checkbox" [(ngModel)]="edit.featured" />
+                <span>Wide Featured Card</span>
+              </label>
+            </div>
+
+            <div class="album-editor__pickers">
+              <div class="field">
+                <label class="field__label">Change Card Cover From R2 Library</label>
+                <select class="field__control" #coverSelect (change)="setEditingCover(coverSelect.value); coverSelect.value = ''">
+                  <option value="">-- Pick New Cover --</option>
+                  @for (asset of mediaAssets(); track asset.id) {
+                    <option [value]="asset.id">{{ asset.filename }} ({{ asset.media_type }})</option>
+                  }
+                </select>
+              </div>
+
+              <div class="field">
+                <label class="field__label">Add Image / Video to Next-Arrow Carousel</label>
+                <select class="field__control" #slideSelect (change)="addSlideToEditingCard(slideSelect.value); slideSelect.value = ''">
+                  <option value="">-- Add Slide From Library --</option>
+                  @for (asset of mediaAssets(); track asset.id) {
+                    <option [value]="asset.id">{{ asset.filename }} ({{ asset.media_type }})</option>
+                  }
+                </select>
+              </div>
+            </div>
+
+            <div class="slides-strip">
+              @for (s of edit.slides; track $index) {
+                <div class="slide-chip">
+                  @if (s.media_type === 'video') {
+                    <video [src]="s.url" muted></video>
+                  } @else {
+                    <img [src]="s.url" [alt]="s.alt" />
+                  }
+                  <button
+                    type="button"
+                    class="slide-chip__remove"
+                    [disabled]="edit.slides.length <= 1"
+                    (click)="removeSlideFromEditingCard($index)"
+                    title="Remove slide"
+                  >
+                    &times;
+                  </button>
+                </div>
+              }
+            </div>
+
+            <div style="margin-top: 1.25rem; display: flex; gap: 0.75rem;">
+              <button type="button" class="btn btn--primary" (click)="saveEditingCard()">
+                Save Gallery Card &amp; Slides
+              </button>
+              <button type="button" class="btn btn--ghost" (click)="cancelEditCard()">Cancel</button>
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    @if (proofModalUrl(); as proofUrl) {
+      <div class="proof-modal" role="dialog" aria-modal="true" (click)="proofModalUrl.set(null)">
+        <div class="proof-modal__panel" (click)="$event.stopPropagation()">
+          <button type="button" class="mini-btn proof-modal__close" (click)="proofModalUrl.set(null)">Close</button>
+          <img [src]="proofUrl" alt="UPI Payment Screenshot" class="proof-modal__img" />
+        </div>
+      </div>
+    }
+    }
+  </div>
+</section>

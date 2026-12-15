@@ -1,0 +1,63 @@
+<section class="hero" [class.hero--home]="variant() === 'home'" [class.hero--subpage]="variant() === 'subpage'">
+  <div class="hero__media" aria-hidden="true">
+    @if (mediaType() === 'video') {
+    <video [src]="backgroundImage()" class="hero__bg-img" muted loop autoplay playsinline preload="metadata"></video>
+    } @else {
+    <img [src]="backgroundImage()" [alt]="imageAlt()" class="hero__bg-img" fetchpriority="high" decoding="async" />
+    }
+    <div class="hero__overlay"></div>
+    <div class="hero__flare"></div>
+    <div class="hero__grid-lines"></div>
+  </div>
+
+  <div class="container hero__content">
+    <div class="hero__inner">
+      @if (eyebrow()) {
+      <span class="eyebrow hero__anim hero__anim--1">{{ eyebrow() }}</span>
+      }
+
+      <h1 class="hero__title hero__anim hero__anim--2">
+        {{ title() }}
+      </h1>
+
+      @if (subtitle()) {
+      <p class="hero__subtitle hero__anim hero__anim--3">
+        {{ subtitle() }}
+      </p>
+      }
+
+      @if (primaryAction() || secondaryAction()) {
+      <div class="hero__actions hero__anim hero__anim--4">
+        @if (primaryAction(); as primary) {
+        @if (primary.href) {
+        <a [href]="primary.href" class="btn btn--primary btn--full-mobile">
+          <span>{{ primary.label }}</span>
+          <svg [lucideIcon]="primary.icon || 'arrow-right'" [size]="18" [strokeWidth]="2.2"></svg>
+        </a>
+        } @else {
+        <a [routerLink]="primary.routerLink || '/'" [fragment]="primary.fragment"
+          class="btn btn--primary btn--full-mobile">
+          <span>{{ primary.label }}</span>
+          <svg [lucideIcon]="primary.icon || 'arrow-right'" [size]="18" [strokeWidth]="2.2"></svg>
+        </a>
+        }
+        }
+
+        @if (secondaryAction(); as secondary) {
+        <a [routerLink]="secondary.routerLink || '/contact'" [fragment]="secondary.fragment"
+          class="btn btn--ghost btn--full-mobile">
+          <span>{{ secondary.label }}</span>
+          <svg [lucideIcon]="secondary.icon || 'arrow-up-right'" [size]="18" [strokeWidth]="2"></svg>
+        </a>
+        }
+      </div>
+      }
+    </div>
+  </div>
+
+  @if (variant() === 'home') {
+  <div class="hero__bottom-bar">
+
+  </div>
+  }
+</section>
