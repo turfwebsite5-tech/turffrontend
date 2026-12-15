@@ -63,7 +63,7 @@ export class Home implements OnInit {
   };
 
   readonly secondaryHeroAction: HeroAction = {
-    label: 'Explore The Arena',
+    label: 'Explore The Venue',
     href: '#about-intro',
     icon: 'arrow-up-right',
   };
