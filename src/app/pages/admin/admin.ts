@@ -398,7 +398,7 @@ export class Admin implements OnInit {
         this.loadDates(this.currentMonth());
         if (this.selectedDay()) this.loadDateDetail(this.selectedDay()!.date);
       },
-      error: () => this.errorMessage.set('Failed to update booking status.'),
+      error: (err) => this.errorMessage.set(err?.error?.detail || 'Failed to update booking status.'),
     });
   }
 
@@ -414,7 +414,7 @@ export class Admin implements OnInit {
         this.loadDates(this.currentMonth());
         if (this.selectedDay()) this.loadDateDetail(this.selectedDay()!.date);
       },
-      error: () => this.errorMessage.set('Failed to verify payment.'),
+      error: (err) => this.errorMessage.set(err?.error?.detail || 'Failed to verify payment.'),
     });
   }
 

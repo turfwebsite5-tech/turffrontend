@@ -1,12 +1,8 @@
 <!-- 1. HERO BANNER -->
-<app-hero
-  eyebrow="About Unleash Syndicates"
-  title="ENGINEERED FOR REMARKABLE EVENTS."
+<app-hero eyebrow="About Unleash Syndicates" title="ENGINEERED FOR REMARKABLE EVENTS."
   subtitle="Full-service event management and Chennai’s premier platform for corporate badminton tournaments and high-impact productions."
-  backgroundImage="images/arena-real-bg.jpg"
-  imageAlt="Unleash Syndicates indoor badminton event arena"
-  variant="subpage"
-/>
+  backgroundImage="images/arena-real-bg.jpg" imageAlt="Unleash Syndicates indoor badminton event arena"
+  variant="subpage" />
 
 <!-- 2. FULL BIO -->
 <section class="section section--void">
@@ -16,15 +12,11 @@
       <h2 class="display-heading">TURNING AMBITIOUS VISIONS INTO HIGH-IMPACT EXPERIENCES.</h2>
 
       @for (paragraph of data.bio.fullParagraphs; track paragraph) {
-        <p class="story-grid__body">{{ paragraph }}</p>
+      <p class="story-grid__body">{{ paragraph }}</p>
       }
 
       <div class="story-grid__brand-strip">
-        <img
-          [src]="data.brand.logoFull"
-          alt="Unleash Syndicates Metallic Logo"
-          class="story-grid__logo"
-        />
+        <img [src]="data.brand.logoFull" alt="Unleash Syndicates Metallic Logo" class="story-grid__logo" />
         <div class="story-grid__brand-note">
           <span>Event Management &amp; Tournaments</span>
           <strong>Unleash Syndicates &bull; Chennai</strong>
@@ -34,13 +26,8 @@
 
     <div class="story-grid__media" appScrollReveal>
       <div class="story-grid__photo-frame">
-        <img
-          src="images/arena-real-bg.jpg"
-          alt="Unleash Syndicates multi-court indoor badminton event hall"
-          class="story-grid__img"
-          loading="lazy"
-          decoding="async"
-        />
+        <img src="images/arena-real-bg.jpg" alt="Unleash Syndicates multi-court indoor badminton event hall"
+          class="story-grid__img" loading="lazy" decoding="async" />
         <div class="story-grid__scrim"></div>
         <span class="story-grid__caption">
           Creative Direction &bull; Strategic Logistics &bull; On-Ground Execution
@@ -54,13 +41,8 @@
 <section class="section section--arena founder-section">
   <div class="container founder-grid">
     <figure class="founder-portrait" appScrollReveal>
-      <img
-        [src]="data.bio.founder.photo"
-        [alt]="data.bio.founder.name + ' — ' + data.bio.founder.role"
-        class="founder-portrait__img"
-        loading="lazy"
-        decoding="async"
-      />
+      <img [src]="data.bio.founder.photo" [alt]="data.bio.founder.name + ' — ' + data.bio.founder.role"
+        class="founder-portrait__img" loading="lazy" decoding="async" />
       <div class="founder-portrait__scrim"></div>
       <figcaption class="founder-portrait__caption">
         <span>{{ data.bio.founder.eyebrow }}</span>
@@ -73,7 +55,8 @@
       <h2 class="display-heading">{{ data.bio.founder.name }}</h2>
       <p class="founder-card__role">{{ data.bio.founder.role }}</p>
       <p class="lead-copy founder-card__story">
-        {{ data.bio.founder.storyBefore }}<mark class="founder-card__highlight">{{ data.bio.founder.storyHighlight }}</mark>{{ data.bio.founder.storyAfter }}
+        {{ data.bio.founder.storyBefore }}<mark class="founder-card__highlight">{{ data.bio.founder.storyHighlight
+          }}</mark>{{ data.bio.founder.storyAfter }}
       </p>
     </div>
 
@@ -99,16 +82,16 @@
 
     <div class="what-we-do-grid">
       @for (item of data.bio.whatWeDo; track item.index) {
-        <article class="what-card" appScrollReveal>
-          <div class="what-card__top">
-            <div class="what-card__icon" aria-hidden="true">
-              <svg [lucideIcon]="item.icon" [size]="22" [strokeWidth]="1.85"></svg>
-            </div>
-            <span class="what-card__index">{{ item.index }}</span>
+      <article class="what-card" appScrollReveal>
+        <div class="what-card__top">
+          <div class="what-card__icon" aria-hidden="true">
+            <svg [lucideIcon]="item.icon" [size]="22" [strokeWidth]="1.85"></svg>
           </div>
-          <h3 class="what-card__title">{{ item.title }}</h3>
-          <p class="what-card__desc">{{ item.description }}</p>
-        </article>
+          <span class="what-card__index">{{ item.index }}</span>
+        </div>
+        <h3 class="what-card__title">{{ item.title }}</h3>
+        <p class="what-card__desc">{{ item.description }}</p>
+      </article>
       }
     </div>
   </div>
@@ -127,12 +110,8 @@
 
     <div class="why-do-media" appScrollReveal>
       <figure class="why-do-figure">
-        <img
-          src="images/why-do-smash-enhanced.jpg"
-          alt="Tournament badminton jump smash inside the Unleash Syndicates arena"
-          loading="lazy"
-          decoding="async"
-        />
+        <img src="images/why-do-smash-enhanced.jpg" alt="Tournament badminton jump smash inside the Unleash Syndicates"
+          loading="lazy" decoding="async" />
         <figcaption>
           <span>The Standard</span>
           <strong>Filling Every Void In Tournament Hosting</strong>
@@ -148,7 +127,8 @@
     <span class="eyebrow">Your Next Event Awaits</span>
     <h2 class="display-heading about-cta__heading">LET'S MAKE EVERY GAME COUNT.</h2>
     <p class="lead-copy about-cta__copy">
-      Planning a corporate badminton tournament, brand activation, or championship event in Chennai? Let’s engineer it together.
+      Planning a corporate badminton tournament, brand activation, or championship event in Chennai? Let’s engineer it
+      together.
     </p>
     <div class="about-cta__actions">
       <a routerLink="/book-event" class="btn btn--primary btn--full-mobile">
