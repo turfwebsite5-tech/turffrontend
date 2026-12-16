@@ -105,7 +105,7 @@ export class TurfDataService {
       },
     ],
     whyWeDoIt:
-      'A game turning into a passion, a passion turning into an obsession, an obsession turning into an idea to create a platform and a bridge between companies and our venue. Our founder understood that good courts existed and great players existed, yet there was always a void in hosting tournaments properly. So, here we are—unleashing our syndicates to fill those voids and give everyone an amazing tournament experience.',
+      'A game turning into a passion, a passion turning into an obsession, an obsession turning into an idea to create a platform and a bridge between companies and our venue. Our founder understood that good courts exist and great players exist, yet there was always a void in hosting tournaments properly. So, here we are—unleashing our syndicates to fill those voids and give everyone an amazing tournament experience.',
   };
 
   readonly whyChooseUsPoints: { title: string; detail: string; icon: string }[] = [
